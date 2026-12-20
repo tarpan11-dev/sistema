@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071922">
 <title>Sistema de Autocuidado</title>
-<meta name="claude:search" content="Aplicação de autocuidado em forma de RPG. No topo, uma paisagem muda com a hora e o sol sobe à medida que cumpres a meta do dia. Completas missões por categoria e ganhas XP, ouro, níveis e equipamento, tiras vida a um chefe semanal e entras em masmorras. Também filtra missões pelo tempo que tens, guarda momentos bons num frasco e regista sono, humor, treino e peso. Parecido com um habit tracker em jogo.">
+<meta name="claude:search" content="Aplicação de autocuidado em forma de RPG. No topo, uma paisagem muda com a hora e o sol sobe à medida que cumpres a meta do dia. Completas missões por categoria e ganhas XP, ouro, níveis e equipamento, tiras vida a um chefe semanal e entras em masmorras. Também filtra missões pelo tempo que tens, guarda momentos bons num frasco e regista sono, humor, treino e peso. Traz mais de 400 missões e desafios diários adaptados ao material de cada pessoa. Parecido com um habit tracker em jogo.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -384,6 +384,7 @@ nav a[aria-current=page]{background:color-mix(in srgb,var(--acc) 17%,transparent
 :root[data-mode=light] .tools .btn.alt,:root[data-mode=light] .combo{background:var(--panel)}
 .row small,.det small{font-size:13px}
 .chart .goal,.chart span{font-size:12px}
+.ib.sw{background:none;width:40px;height:44px;margin-right:-6px}
 /* chefe, tempo, frasco */
 .boss{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 16px 12px 10px;border-radius:20px;background:color-mix(in srgb,var(--c) 22%,var(--panel));margin-top:12px}
 .boss svg{width:84px;height:84px;flex:none}
@@ -465,7 +466,400 @@ I('casa','Lavar a loiça',0),I('casa','Levar o lixo',0),I('casa','Aspirar',1,nul
 I('fin','Registar gastos',0,null,'','daily','noite'),I('fin','Um dia sem compras desnecessárias',2),I('fin','Poupar',1,5,'€'),
 I('disc','Acordar sem adiar o alarme',2,null,'','daily','manha'),I('disc','Tomar banho frio',3,null,'','daily','manha'),I('disc','Cumprir o plano do dia',3,null,'','daily','noite'),
 I('hig','Ir ao médico ou ao dentista que ando a adiar',5,null,'','once','any',1),I('men','Terminar um livro',4,null,'','once','any',1),I('fis','Correr 5 km pela primeira vez',5,null,'','once','any',1),I('casa','Organizar o armário todo',4,null,'','once','any',1),I('ali','Uma semana inteira sem fast food',5,null,'','once','any',1)];
-const PENS=['Fazer 30 agachamentos','Prancha de 1 minuto','Arrumar o quarto durante 15 minutos','Caminhar 20 minutos','Escrever meia página sobre o que correu mal ontem','Zero redes sociais até ao fim do dia'];
+/* material: código -> nome; o ginásio dá acesso a quase todo o de treino */
+const MAT={hal:'Halteres',ela:'Elásticos',ket:'Kettlebell',bar:'Barra de elevações',tap:'Tapete de exercício',cor:'Corda de saltar',bic:'Bicicleta',pas:'Passadeira',bola:'Bola',rol:'Rolo de massagem',gin:'Ginásio',pis:'Piscina'};
+const MATC={liv:'Livros',ins:'Instrumento musical',des:'Material de desenho',coz:'Cozinha com forno ou fogão',liq:'Liquidificadora',jog:'Jogos de tabuleiro ou cartas',pla:'Plantas ou horta',cao:'Cão',gat:'Gato'};
+const GYM=['hal','ela','ket','bar','tap','pas','bic','rol'];
+const GRP={inf:'pernas',sup:'braços e tronco',core:'abdominais',cardio:'cardio',mob:'mobilidade'};
+/* nome|dificuldade|base|unidade|marcas|como se faz. Marcas: #material @grupo ~minutos *dia inteiro !impacto $peixe */
+const BANK=`=fis
+Afundos|2|6|repetições por perna|@inf|Dá um passo em frente e desce até o joelho de trás quase tocar no chão. Tronco direito.
+Afundos para trás|2|6|repetições por perna|@inf|Dá um passo atrás e desce com controlo. É mais suave para os joelhos.
+Ponte de glúteos|1|10|repetições|@inf|Deitado de costas, pés no chão, sobe a anca e aperta os glúteos em cima.
+Ponte de glúteos a uma perna|3|4|repetições por perna|@inf|Igual à ponte, mas com uma perna esticada no ar.
+Cadeira na parede|2|15|segundos|@inf|Costas na parede e joelhos a 90 graus, como se estivesses sentado.
+Elevação de gémeos|1|12|repetições|@inf|Sobe para a ponta dos pés e desce devagar.
+Agachamento sumo|2|8|repetições|@inf|Pés bem afastados e pontas para fora. Desce com as costas direitas.
+Agachamento com salto|3|4|repetições|@inf !|Agacha e salta. Aterra com os joelhos fletidos e sem barulho.
+Agachamento búlgaro com cadeira|3|4|repetições por perna|@inf|Pé de trás em cima de uma cadeira firme e desce com a perna da frente.
+Subir e descer um degrau|1|10|repetições por perna|@inf|Usa um degrau firme. Sobe com o pé inteiro apoiado.
+Agachamento com pausa de 3 segundos|2|5|repetições|@inf|Fica 3 segundos em baixo antes de subir.
+Flexões com joelhos no chão|1|6|repetições|@sup|Corpo direito dos joelhos à cabeça. Peito quase a tocar no chão.
+Flexões na parede|0|12|repetições|@sup|De pé, mãos na parede, aproxima o peito e empurra.
+Flexões inclinadas na mesa|1|8|repetições|@sup|Mãos numa mesa firme. Quanto mais alta, mais fácil.
+Flexões em diamante|3|3|repetições|@sup|Mãos juntas por baixo do peito. Trabalha mais o tríceps.
+Flexões com mãos afastadas|2|5|repetições|@sup|Mãos mais abertas do que os ombros.
+Flexões lentas, 3 segundos a descer|3|3|repetições|@sup|Conta até 3 na descida e sobe normal.
+Flexões em V para ombros|3|3|repetições|@sup|Anca no ar, corpo em V invertido, e baixa a cabeça em direção ao chão.
+Fundos na cadeira|2|5|repetições|@sup|Mãos na borda de uma cadeira firme, desce fletindo os cotovelos para trás.
+Super-homem|1|8|repetições|@sup|De barriga para baixo, levanta braços e pernas ao mesmo tempo.
+Anjos na neve, de barriga para baixo|1|8|repetições|@sup|Braços dos lados até acima da cabeça, sem tocar no chão.
+Círculos com os braços|0|20|segundos|@sup|Braços esticados para os lados. Troca o sentido a meio.
+Remo com mochila|2|6|repetições por braço|@sup|Inclina o tronco, costas direitas, e puxa a mochila até à cintura.
+Toques nos ombros em prancha|2|8|repetições|@sup|Em prancha alta, toca num ombro de cada vez sem rodar a anca.
+Prancha lateral|2|10|segundos de cada lado|@core|Apoiado num antebraço, corpo em linha reta.
+Abdominais de bicicleta|2|8|repetições|@core|Cotovelo em direção ao joelho contrário, devagar.
+Elevação de pernas|2|6|repetições|@core|Deitado, sobe as pernas esticadas sem arquear as costas.
+Dead bug|1|8|repetições|@core|De costas, estica o braço e a perna contrários, com a lombar colada ao chão.
+Bird dog|1|8|repetições|@core|De gatas, estica o braço e a perna contrários e segura um segundo.
+Escaladores|2|12|repetições|@core !|Em prancha alta, leva um joelho ao peito de cada vez.
+Rotação russa|2|10|repetições|@core|Sentado, tronco inclinado, roda de um lado para o outro.
+Barco|2|10|segundos|@core|Sentado, pernas e tronco no ar em forma de V.
+Prancha a subir e descer|3|4|repetições|@core|Passa dos antebraços para as mãos e volta.
+Tocar nos calcanhares|1|12|repetições|@core|Deitado, joelhos fletidos, toca num calcanhar de cada vez.
+Prancha com elevação de perna|2|6|repetições|@core|Em prancha, levanta uma perna de cada vez.
+Polichinelos|1|20|repetições|@cardio !|Salta abrindo pernas e braços ao mesmo tempo.
+Burpees|3|3|repetições|@cardio !|Agacha, estica as pernas atrás, volta e salta.
+Burpees sem salto|2|4|repetições|@cardio|Igual ao burpee, mas com passos em vez de saltos.
+Corrida no lugar com joelhos altos|2|15|segundos|@cardio !|Joelhos à altura da anca, braços a acompanhar.
+Subir escadas a bom ritmo|2|2|minutos|@cardio|Sobe e desce. Usa o corrimão se precisares.
+Caminhada rápida|1|10|minutos|@cardio|Deves conseguir falar, mas não cantar.
+Caminhada com subidas|2|8|minutos|@cardio|Escolhe um percurso com inclinação.
+Caminhar e correr em intervalos|2|6|minutos|@cardio|1 minuto a correr, 1 minuto a andar.
+Sprints curtos|4|2|sprints de 20 segundos|@cardio !|Aquece 5 minutos antes. Descansa 1 minuto entre cada um.
+Boxe no ar|1|2|minutos|@cardio|Murros alternados com os pés sempre em movimento.
+Dançar|1|5|minutos|@cardio|Escolhe músicas que te façam mexer.
+Circuito de 4 exercícios|3|2|voltas|@cardio ~20|10 agachamentos, 8 flexões, 20 polichinelos e 20 segundos de prancha.
+Skater|2|8|repetições|@cardio !|Salta de lado de um pé para o outro.
+Alongar as pernas|0|3|minutos|@mob|Segura cada posição 30 segundos, sem dor.
+Alongar costas e ombros|0|3|minutos|@mob|Segura cada posição 30 segundos, sem dor.
+Gato e vaca|0|8|repetições|@mob|De gatas, arredonda as costas e depois arqueia, com a respiração.
+Saudação ao sol|1|2|voltas|@mob man ~5|Sequência de ioga: em pé, dobra, prancha, cobra, V invertido e volta.
+Mobilidade da anca|1|3|minutos|@mob|Círculos com a anca, borboleta e afundo baixo.
+Mobilidade dos tornozelos|0|2|minutos|@mob|Joelho para a frente da ponta do pé, calcanhar no chão.
+Agachamento profundo parado|1|15|segundos|@mob|Desce o máximo com os calcanhares no chão e fica.
+Equilíbrio numa perna|0|15|segundos por perna|@mob|Perto de uma parede. Mais difícil de olhos fechados.
+Rotação da coluna deitado|0|6|repetições por lado|@mob|De lado, joelhos fletidos, abre o braço para trás.
+Pendurar-te na barra|2|10|segundos|@mob #bar|Ombros ativos, sem balançar.
+Elevações na barra|3|2|repetições|@sup #bar|Queixo acima da barra. Se não conseguires, faz só a descida lenta.
+Descida lenta na barra|2|2|repetições|@sup #bar|Sobe com a ajuda de um banco e desce em 5 segundos.
+Elevação de joelhos na barra|3|3|repetições|@core #bar|Pendurado, leva os joelhos ao peito sem balançar.
+Curl de bíceps com halteres|2|6|repetições|@sup #hal|Cotovelos junto ao corpo, desce devagar.
+Press de ombros com halteres|2|5|repetições|@sup #hal|Empurra para cima sem arquear as costas.
+Remo com halteres|2|6|repetições por braço|@sup #hal|Puxa o cotovelo para trás, junto ao corpo.
+Supino no chão com halteres|2|6|repetições|@sup #hal|Deitado no chão, empurra os halteres para cima.
+Elevações laterais com halteres|2|5|repetições|@sup #hal|Braços quase esticados até à altura dos ombros. Usa pouco peso.
+Agachamento com halteres|2|6|repetições|@inf #hal|Halteres ao lado do corpo ou um só junto ao peito.
+Peso morto romeno com halteres|3|4|repetições|@inf #hal|Anca para trás, costas direitas, halteres junto às pernas.
+Afundos com halteres|3|3|repetições por perna|@inf #hal|Passo em frente com um haltere em cada mão.
+Swing com kettlebell|3|5|repetições|@cardio #ket|A força vem da anca, não dos braços.
+Agachamento com kettlebell ao peito|2|6|repetições|@inf #ket|Segura a kettlebell junto ao peito, cotovelos para dentro.
+Peso morto com kettlebell|2|6|repetições|@inf #ket|Kettlebell entre os pés, costas direitas, empurra o chão.
+Remo com elástico|1|8|repetições|@sup #ela|Prende o elástico à frente e puxa até à cintura.
+Abrir o elástico à frente do peito|1|8|repetições|@sup #ela|Braços esticados, abre até o elástico tocar no peito.
+Passos laterais com elástico|1|8|passos por lado|@inf #ela ~4|Elástico acima dos joelhos, meio agachado.
+Press de ombros com elástico|2|6|repetições|@sup #ela|Pisa o elástico e empurra para cima.
+Bíceps com elástico|1|8|repetições|@sup #ela|Pisa o elástico e dobra os cotovelos.
+Pontapé de glúteo com elástico|1|8|repetições por perna|@inf #ela|De gatas, empurra a perna para trás.
+Corda a um pé, alternado|3|20|saltos|@cardio #cor !|Troca de pé a cada salto, como a correr.
+Corda em intervalos|3|2|minutos|@cardio #cor !|30 segundos a saltar, 30 a descansar.
+Pedalar em intervalos|3|5|minutos|@cardio #bic|1 minuto forte, 2 minutos leves.
+Passeio de bicicleta|1|15|minutos|@cardio #bic|Ritmo confortável. Leva capacete na rua.
+Passadeira com inclinação|2|8|minutos|@cardio #pas|Inclinação média, sem te agarrares aos apoios.
+Correr na passadeira|3|5|minutos|@cardio #pas|Começa 2 minutos a andar.
+Nadar|3|6|minutos|@cardio #pis|Descansa na borda sempre que precisares.
+Nadar 4 piscinas de cada estilo que sabes|3|||@cardio #pis ~25|Sem pressa. Conta a técnica, não o tempo.
+Caminhar dentro de água|1|8|minutos|@cardio #pis|Água pela cintura ou pelo peito. Bom para as articulações.
+Toques com a bola|1|20|toques|@cardio #bola ~6|Pés, joelhos ou mãos, sem deixar cair.
+Treinar lançamentos ou remates|2|10|tentativas|@cardio #bola ~12|Conta quantos acertas e tenta bater o número.
+Jogar à bola com alguém|2|15|minutos|@cardio #bola|Qualquer desporto serve.
+Rolo de massagem nas pernas|0|3|minutos|@mob #rol|Devagar. Para 20 segundos nos pontos tensos.
+Rolo de massagem nas costas|0|2|minutos|@mob #rol|Só na parte de cima das costas, não na lombar.
+Pilates no tapete|2|6|minutos|@core #tap|Movimentos lentos, barriga sempre ativa.
+Ioga para a coluna|1|6|minutos|@mob #tap|Criança, cobra, gato e torção deitada.
+Treino de máquinas: pernas|3|||@inf #gin ~40|Prensa, extensão, flexão e gémeos. 3 séries de 10.
+Treino de máquinas: costas e bíceps|3|||@sup #gin ~40|Puxada, remo e curl. 3 séries de 10.
+Treino de máquinas: peito e tríceps|3|||@sup #gin ~40|Supino, aberturas e tríceps na polia. 3 séries de 10.
+Elíptica ou remo no ginásio|2|7|minutos|@cardio #gin|Ritmo constante.
+Passear o cão num caminho novo|1|12|minutos|@cardio #cao|Deixa-o cheirar. O passeio também é dele.
+=hig
+Escovar os dentes durante 2 minutos|0||||Divide a boca em 4 partes, 30 segundos cada.
+Limpar a língua|0|||~1
+Trocar a toalha de banho|0|||~2
+Lavar ou trocar a escova de cabelo|1|||o ~6
+Trocar a escova de dentes|0|||o ~2|O ideal é de 3 em 3 meses.
+Limpar o ecrã do telemóvel|0|||~2
+Esfoliar a cara ou o corpo|1|||o ~10
+Tratar das mãos: creme e cutículas|0|||noi ~5
+Pôr bálsamo nos lábios|0|||~1
+Aparar ou arranjar o cabelo|2|||o
+Cuidar da barba ou da depilação|1|||o ~15
+Tomar banho com calma, sem telemóvel|1|||noi ~15
+Lavar a cara antes de dormir|0|||noi ~3
+Pentear-te e arranjar-te mesmo sem sair de casa|0|||man ~6
+Lavar a garrafa de água|0|||~3
+Limpar os óculos ou os auscultadores|0|||~3
+Escolher a roupa de amanhã|0|||noi ~4
+Lavar uma máquina de roupa|1|||~15
+Trocar a fronha da almofada|0|||~3
+Organizar os produtos da casa de banho|1|||o ~12
+Deitar fora produtos fora do prazo|1|||o ~10
+Lavar as mãos antes de todas as refeições|1|||*
+Fazer uma máscara de cara|1|||o ~15
+Tratar dos pés: lavar, secar e hidratar|0|||noi ~8
+Limpar os sapatos que mais usas|1|||o ~10
+Lavar a mochila ou a mala|2|||o ~15
+Engomar ou dobrar a roupa limpa|1|||~15
+Gargarejar com elixir|0|||noi ~1
+Marcar uma consulta de rotina|2|||o ~10
+Fazer um autoexame à pele e aos sinais|1|||o ~8|Se vires um sinal que mudou, mostra-o a um médico.
+=men
+Meditação guiada|1|4|minutos||Há muitas gratuitas. Se te distraíres, volta à respiração.
+Varrimento do corpo|1|4|minutos|noi|Deitado, leva a atenção dos pés à cabeça, parte a parte.
+Técnica 5-4-3-2-1|0|||~3|Nomeia 5 coisas que vês, 4 que sentes, 3 que ouves, 2 que cheiras e 1 que provas.
+Escrever sem parar|1|4|minutos||Não corrijas nada. Ninguém vai ler.
+Escrever uma carta que não vais enviar|2|||~20
+Listar 5 coisas que fizeste bem esta semana|1|||~6
+Beber uma bebida quente sem fazer mais nada|0|||~8
+Olhar pela janela, sem telemóvel|0|3|minutos|
+Ouvir 3 músicas de que gostas de olhos fechados|0|||~10
+Cantar uma música em voz alta|0|||~4
+Ver o nascer ou o pôr do sol|2|||~20
+Caminhar sem auscultadores|1|8|minutos||Repara em 5 coisas novas pelo caminho.
+Passar uma refeição sem ecrãs|1|||~20
+Silenciar notificações durante 2 horas|2|||*
+Deixar de seguir 5 contas que te fazem mal|1|||~8
+Limpar o ecrã inicial do telemóvel|1|||~8
+Desenhar ou rabiscar|1|6|minutos|
+Desenhar a tua mão sem olhar para o papel|0|||#des ~4
+Pintar ou colorir|1|8|minutos|#des
+Fazer um desenho do que vês à frente|2|||#des ~20
+Tocar um instrumento|1|8|minutos|#ins
+Aprender um bocado de uma música nova|2|||#ins ~25
+Tocar só por prazer, sem treinar|0|5|minutos|#ins
+Ler um capítulo|1|||#liv ~20
+Reler uma página de que gostas|0|||#liv ~4
+Começar um livro que está parado na estante|1|||#liv ~15
+Tirar uma fotografia a algo bonito|0|||~4
+Escrever um pequeno poema ou uma letra|2|||~15
+Escrever uma história em 10 linhas|2|||~15
+Fazer um puzzle, sudoku ou palavras cruzadas|1|||~15
+Aprender 5 palavras noutra língua|1|||~8
+Ver um documentário curto|1|||~25
+Rir: ver algo que te faça mesmo rir|0|||~10
+Dizer a ti próprio o que dirias a um amigo|1|||~4
+Fazer uma lista do que controlas e do que não controlas|2|||~10
+Escolher uma preocupação e dar-lhe 10 minutos|2|||~10|Pensa nela só nesse tempo. Quando acabar, passa a outra coisa.
+Planear algo bom para o fim de semana|0|||~6
+Brincar com o teu animal|0|5|minutos|#cao #gat
+Fazer festas ao teu animal, sem pressa|0|||#cao #gat ~5
+Jogar um jogo sem culpa durante uma hora|1|||~60
+=ali
+Comer uma peça de fruta|0|||~3
+Comer duas peças de fruta diferentes|1|||~6
+Comer sopa|1|||~15
+Beber um copo de água ao acordar|0|||man ~1
+Provar um legume que raramente comes|2|||~15
+Encher metade do prato com legumes|2|||~20
+Comer 3 cores diferentes ao almoço|2|||~20
+Trocar um snack por fruta ou frutos secos|1|||~3
+Incluir leguminosas numa refeição|1|||~15|Feijão, grão, lentilhas, ervilhas ou favas.
+Comer peixe numa refeição|2|||$ ~25
+Escolher pão ou massa integral|1|||~3
+Cozinhar uma receita nova|3|||#coz ~45
+Cozinhar uma sopa para vários dias|3|||#coz ~45
+Preparar o almoço de amanhã|1|||noi #coz ~20
+Assar legumes no forno|2|||#coz ~35
+Fazer um batido de fruta|1|||#liq ~6
+Fazer uma refeição sem sal a mais, com ervas|2|||#coz ~30
+Cozinhar para outra pessoa|2|||#coz ~40
+Fazer pão ou bolo caseiro|3|||o #coz ~60
+Planear as refeições da semana|1|||~12
+Fazer a lista de compras antes de ir às compras|0|||~5
+Ver o que há no frigorífico e usar o mais antigo|1|||~15
+Lanchar a sério em vez de petiscar|1|||tar ~10
+Beber água com cada refeição|0|||*
+Um dia sem bebidas açucaradas|2|||*
+Um dia sem fritos|2|||*
+Pousar os talheres entre garfadas numa refeição|1|||~20
+Parar de comer quando já não tens fome|1|||~20
+Comer sentado à mesa em todas as refeições|2|||*
+Beber chá sem açúcar|0|||~8
+Provar uma comida de outro país|2|||o ~30
+Pesquisar uma receita para esta semana|0|||~6
+=sono
+Escurecer bem o quarto|0|||noi ~2
+Arejar o quarto 10 minutos|0|||~2
+Pôr o telemóvel a carregar longe da cama|2|||noi ~1
+Tomar um duche morno antes de dormir|1|||noi ~12
+Alongar 5 minutos antes de deitar|0|||noi ~5
+Respiração 4-7-8 na cama|0|||noi ~3|Inspira 4 segundos, segura 7, expira 8. Repete 4 vezes.
+Escrever as tarefas de amanhã para as tirar da cabeça|1|||noi ~5
+Luz baixa na última hora do dia|1|||noi *
+Apanhar luz natural de manhã|1|10|minutos|man
+Levantar-te ao primeiro toque do alarme|2|||man ~1
+Última refeição 2 horas antes de dormir|2|||noi *
+Trocar a última hora de séries por um livro|3|||noi #liv ~30
+Ouvir música calma na cama|0|||noi ~10
+Deitar 15 minutos mais cedo do que ontem|1|||noi *
+Não usar a cama para trabalhar ou ver vídeos|2|||*
+Arrumar a mesa de cabeceira|0|||~4
+Pôr a mesma hora de alarme para amanhã|0|||noi ~1
+Um dia sem sesta depois das 16h|1|||tar *
+Beber um chá sem cafeína à noite|0|||noi ~8
+Relaxar os músculos um a um|1|||noi ~8|Aperta 5 segundos e larga, dos pés à cara.
+Desligar a televisão 1 hora antes de dormir|2|||noi *
+Registar o sono na app|0|||man ~1
+Modo noturno no telemóvel ao pôr do sol|0|||tar ~1
+Preparar o quarto antes de te deitares|0|||noi ~5
+Um dia sem bebidas energéticas|1|||*
+=soc
+Perguntar a alguém como está e ouvir mesmo|1|||~10
+Enviar uma fotografia antiga a um amigo|0|||~4
+Agradecer a alguém por algo específico|0|||~3
+Combinar um café ou um passeio|1|||~5
+Almoçar com alguém em vez de sozinho|1|||~40
+Telefonar em vez de escrever|1|||~10
+Falar com alguém com quem não falas há meses|2|||~10
+Cumprimentar um vizinho|0|||~2
+Falar com um colega com quem falas pouco|2|||~8
+Pedir desculpa por algo que ficou por dizer|3|||~10
+Pedir ajuda com alguma coisa|2|||~8
+Dizer a alguém porque gostas dessa pessoa|2|||~5
+Recomendar um filme, livro ou música|0|||~4
+Jogar um jogo de tabuleiro ou de cartas|1|||#jog ~40
+Organizar uma noite de jogos|3|||o #jog ~60
+Cozinhar com alguém|2|||#coz ~45
+Visitar um familiar|3|||o ~60
+Perguntar aos teus avós ou pais uma história antiga|1|||~15
+Estar com alguém uma hora sem telemóvel|2|||~60
+Escrever um bilhete à mão para alguém|1|||~8
+Dar os parabéns a alguém com mais do que uma palavra|0|||~4
+Deixar uma boa avaliação a um sítio de que gostas|0|||~5
+Fazer conversa com quem te atende|1|||~2
+Conhecer o nome de alguém que vês todos os dias|2|||~5
+Convidar alguém para fazer uma missão contigo|2|||~20
+Juntar-te a um grupo, clube ou aula|4|||o ~60
+Fazer voluntariado|4|||o ~120
+Levar um mimo a alguém|1|||~10
+Ouvir alguém sem dar conselhos|2|||~15
+Passear o cão com companhia|1|||#cao ~25
+=est
+Uma sessão de 25 minutos sem interrupções|2|||~25
+Definir as 3 tarefas mais importantes do dia|0|||man ~5
+Fazer primeiro a tarefa mais difícil|3|||man ~45
+Fazer exercícios de uma matéria|2|8|exercícios|~30
+Explicar uma matéria em voz alta|2|||~12|Como se ensinasses alguém que nunca ouviu falar dela.
+Fazer 10 cartões de memória|1|||~15
+Rever cartões de memória|1|5|minutos|
+Resumir um capítulo numa página|2|||~30
+Fazer um mapa mental|2|||~20
+Arrumar a secretária|0|||~8
+Esvaziar a caixa de entrada do email|2|||~20
+Responder aos emails pendentes|1|||~15
+Organizar os ficheiros do computador|1|10|minutos|
+Fazer cópia de segurança dos ficheiros importantes|2|||o ~20
+Adiantar 20 minutos de algo para a semana|1|||~20
+Estudar num sítio diferente|1|||~30
+Ver uma aula ou tutorial e tirar notas|2|||~30
+Ler um artigo da tua área|1|||~15
+Praticar uma competência do teu trabalho|2|10|minutos|
+Praticar outra língua|1|6|minutos|
+Planear a semana|1|||~15
+Pôr os prazos todos no calendário|1|||~10
+Dividir um projeto grande em passos pequenos|1|||~12
+Acabar uma coisa que ficou a meio|3|||~40
+Fazer um teste antigo com tempo contado|4|||~60
+Pedir opinião sobre o teu trabalho|2|||~10
+Tirar uma dúvida que andas a adiar|2|||~10
+Atualizar o currículo|3|||o ~45
+Fechar o trabalho a horas|2|||noi *
+Telemóvel noutra divisão enquanto trabalhas|2|||~45
+Rever o que aprendeste hoje em 5 linhas|1|||noi ~6
+=casa
+Limpar a bancada da cozinha|0|||~4
+Limpar a casa de banho|2|||~20
+Lavar o chão|2|||~25
+Limpar o pó de uma divisão|1|||~12
+Arrumar uma gaveta|1|||~10
+Arrumar uma prateleira|1|||~12
+Deitar fora ou dar 5 coisas|1|||~10
+Limpar o frigorífico|2|||o ~25
+Limpar o micro-ondas ou o fogão|1|||~12
+Separar a reciclagem|0|||~5
+Arrumar a casa 10 minutos com música|0|||~10
+Lavar os vidros|2|||o ~25
+Dobrar e guardar a roupa|1|||~15
+Arrumar a entrada de casa|0|||~6
+Trocar uma lâmpada ou arranjar algo partido|2|||o ~20
+Limpar o lavatório e o espelho|0|||~5
+Fazer a cama com cuidado|0|||man ~4
+Lavar a loiça logo a seguir à refeição|0|||~10
+Limpar o lixo debaixo da cama ou do sofá|1|||~10
+Organizar os cabos e carregadores|1|||o ~15
+Separar roupa para dar|2|||o ~25
+Limpar os puxadores e interruptores|0|||~5
+Arrumar o carro ou a bicicleta|2|||o ~25
+Tirar folhas secas e ver a terra das plantas|0|||#pla ~6
+Mudar uma planta de vaso|2|||o #pla ~25
+Semear ou plantar algo|2|||o #pla ~25
+Limpar a caixa de areia|1|||#gat ~6
+Lavar as taças do teu animal|0|||#cao #gat ~4
+Escovar o teu animal|0|||#cao #gat ~8
+Lavar as cortinas ou as capas do sofá|3|||o ~40
+Pôr a casa pronta para amanhã antes de deitar|1|||noi ~12
+Deixar o lava-loiça vazio à noite|1|||noi ~10
+=fin
+Ver o saldo e os últimos movimentos|0|||~4
+Cancelar uma subscrição que não usas|2|||o ~12
+Comparar preços antes de uma compra|1|||~10
+Fazer café ou lanche em casa em vez de comprar|0|||~6
+Levar almoço em vez de comprar|1|||~15
+Esperar 24 horas antes de comprar algo|2|||*
+Definir um limite de gastos para a semana|1|||~8
+Somar os gastos da semana|1|||~12
+Pôr de lado o troco do dia|0|||~2
+Vender uma coisa que já não usas|3|||o ~30
+Escrever um objetivo de poupança com data|1|||o ~8
+Rever as contas fixas do mês|2|||o ~20
+Guardar faturas e recibos no sítio certo|0|||~5
+Usar primeiro o que já tens na despensa|1|||~5
+Fazer um dia a custo zero|3|||*
+Pedir um preço melhor num contrato|3|||o ~25
+Aprender um conceito de finanças|1|||~12|Por exemplo: juros compostos, inflação ou fundo de emergência.
+Listar as 3 últimas compras de que te arrependeste|1|||~6
+Planear os gastos grandes dos próximos 3 meses|2|||~15
+Ir às compras com lista e cumpri-la|1|||~30
+Pagar uma conta antes do prazo|1|||o ~5
+Arranjar algo em vez de comprar novo|2|||o ~30
+Pedir um livro emprestado em vez de comprar|1|||o ~15
+Ver quanto gastaste em comida fora este mês|1|||~8
+=disc
+Fazer já uma tarefa de 2 minutos|0|||~2
+Fazer a coisa que menos te apetece hoje|3|||~25
+Duas horas sem pegar no telemóvel|3|||*
+Uma manhã sem redes sociais|3|||man *
+Um dia sem queixas|4|||*
+Cumprir uma promessa que fizeste a ti próprio|2|||~20
+Chegar 10 minutos antes a um compromisso|1|||~10
+Acabar o duche com 30 segundos de água fria|2|||man ~2|Não faças isto se tiveres problemas de coração.
+Fazer só uma coisa de cada vez durante uma hora|2|||~60
+Vestir-te e arranjar-te logo ao acordar|0|||man ~10
+Levantar-te logo que acabas de comer e arrumar|0|||~5
+Subir pelas escadas todo o dia|1|||*
+Dizer não a uma distração|1|||~2
+Planear o dia de amanhã à hora certa|1|||noi ~8
+Não carregar em «adiar» em nada hoje|3|||*
+Sem ecrãs durante as refeições|2|||*
+Cumprir o horário que definiste para estudar ou trabalhar|3|||*
+Arrumar logo tudo o que usas|1|||*
+Rever os teus objetivos do mês|1|||~8
+Escrever o que te fez falhar ontem, sem te julgares|1|||~6
+Praticar algo difícil|2|8|minutos|
+Começar o dia sem ver mensagens durante 1 hora|3|||man *
+Esperar 10 minutos antes de ceder a um desejo|2|||~10
+Terminar o dia com tudo no sítio|1|||noi ~10
+Repetir o teu melhor hábito duas vezes hoje|2|||~15`;
+{let c='';const tod={man:'manha',tar:'tarde',noi:'noite'};
+for(const l of BANK.split('\n')){
+  if(l[0]==='='){c=l.slice(1);continue}
+  const[n,r,b,u,fl='',how='']=l.split('|'),x=I(c,n,+r,+b||null,u||'');x.m=[];x.how=how;
+  for(const k of fl.split(' ')){if(k[0]==='#')x.m.push(k.slice(1));else if(k[0]==='@')x.g=k.slice(1);else if(k[0]==='~')x.mn=+k.slice(1);else if(k==='*')x.all=1;else if(k==='!')x.hi=1;else if(k==='$')x.fish=1;else if(k==='o')x.f='once';else if(tod[k])x.o=tod[k]}
+  IDEAS.push(x)}
+const old={'Agachamentos':['inf'],'Prancha':['core'],'Abdominais':['core'],'Subir escadas em vez do elevador':['cardio'],'Correr':['cardio'],'Andar de bicicleta':['cardio','bic'],'Saltar à corda':['cardio','cor'],'Ioga':['mob'],'Dar passos':['cardio'],'Dançar uma música inteira':['cardio'],'Treino completo no ginásio':['sup','gin'],'Ler':['','liv'],'Cozinhar em vez de pedir comida':['','coz'],'Ler na cama em vez de ver o telemóvel':['','liv'],'Regar as plantas':['','pla']};
+for(const x of IDEAS){const o=old[x.n];if(o){if(o[0])x.g=o[0];if(o[1])x.m=[o[1]]}x.m=x.m||[]}}
+const IDX=new Map(IDEAS.map(x=>[x.n.toLowerCase(),x]));
+const PENS=['Fazer 30 agachamentos','Prancha de 1 minuto','Arrumar o quarto durante 15 minutos','Caminhar 20 minutos','Escrever meia página sobre o que correu mal ontem','Zero redes sociais até ao fim do dia','3 séries de 10 afundos por perna','Subir e descer escadas durante 5 minutos','Deitar fora 10 coisas que já não usas','Limpar a casa de banho','Uma hora sem telemóvel','Fazer 50 polichinelos'];
 const BOSSES=[['Golem da Preguiça','Treino de 45 minutos'],['Hidra do Ecrã','Um dia inteiro sem redes sociais'],['Dragão da Desordem','Limpeza geral do quarto'],['Espectro da Insónia','Deitar antes das 23h e dormir 8 horas'],['Ogre da Comida Rápida','Cozinhar uma refeição completa e saudável'],['Sombra da Solidão','Passar uma tarde com amigos ou família'],['Lich da Procrastinação','Terminar a tarefa que andas a adiar'],['Titã do Sofá','Caminhada ou corrida de 1 hora']];
 const CONS=[{id:'shield',n:'Proteção de sequência',d:'Salva a sequência num dia falhado. Usa-se sozinha.',cost:150},{id:'potion',n:'Poção de XP',d:'Dobra o XP das missões durante o dia em que a usas.',cost:120},{id:'skip',n:'Bilhete de pulo',d:'Salta uma missão: conta para a meta e a sequência, sem XP.',cost:60},{id:'dxp',n:'Pergaminho de XP',d:'Masmorra: dobra o XP da recompensa final.',cost:150},{id:'dgold',n:'Bolsa do Mercador',d:'Masmorra: dobra o ouro da recompensa final.',cost:150},{id:'dsafe',n:'Amuleto de Retirada',d:'Masmorra: se saíres a meio, recebes a parte das recompensas dos dias já feitos.',cost:100}];
 const DITEMS=['dxp','dgold','dsafe'];
@@ -508,6 +902,18 @@ const DUNS=[
 {id:'arena',n:'Arena dos Titãs',d:3,r:3,a:['fis'],q:[{t:'cat',c:'fis',n:3},{t:'rank',r:3,n:1},{t:'train'}]},
 {id:'cripta',n:'Cripta do Caos',d:5,r:3,a:['casa','hig'],q:[{t:'cat',c:'casa',n:2},{t:'cat',c:'hig',n:2}]},
 {id:'vulcao',n:'Vulcão da Vontade',d:5,r:4,a:['fis','disc','sono'],q:[{t:'goal'},{t:'rank',r:3,n:2},{t:'sleep',h:7}]},
+{id:'cofre',n:'Cofre Adormecido',d:1,r:0,a:['fin'],q:[{t:'cat',c:'fin',n:1},{t:'any',n:3}]},
+{id:'oficina',n:'Oficina do Artesão',d:1,r:1,a:['casa'],q:[{t:'cat',c:'casa',n:2}]},
+{id:'fonte',n:'Fonte Cristalina',d:1,r:0,a:['hig'],q:[{t:'cat',c:'hig',n:2}]},
+{id:'horta',n:'Horta Encantada',d:2,r:1,a:['ali','casa'],q:[{t:'cat',c:'ali',n:2},{t:'cat',c:'casa',n:1}]},
+{id:'ponteiros',n:'Sala dos Ponteiros',d:2,r:2,a:['est','disc'],q:[{t:'focus',n:1},{t:'cat',c:'est',n:1},{t:'early'}]},
+{id:'taberna',n:'Taberna dos Viajantes',d:3,r:2,a:['soc'],q:[{t:'cat',c:'soc',n:2}]},
+{id:'dojo',n:'Dojo do Nevoeiro',d:3,r:2,a:['fis','men'],q:[{t:'cat',c:'fis',n:2},{t:'cat',c:'men',n:1}]},
+{id:'lua',n:'Santuário da Lua',d:4,r:2,a:['sono','men'],q:[{t:'sleep',h:7},{t:'cat',c:'men',n:1},{t:'mood'}]},
+{id:'forja',n:'Forja do Corpo',d:4,r:3,a:['fis','ali'],q:[{t:'cat',c:'fis',n:2},{t:'cat',c:'ali',n:2},{t:'rank',r:2,n:1}]},
+{id:'mosteiro',n:'Mosteiro de Pedra',d:5,r:3,a:['disc','men'],q:[{t:'cat',c:'disc',n:1},{t:'cat',c:'men',n:2},{t:'qa'}]},
+{id:'colosso',n:'Ombros do Colosso',d:5,r:4,a:['fis'],q:[{t:'cat',c:'fis',n:3},{t:'rank',r:3,n:1},{t:'goal'}]},
+{id:'observatorio',n:'Observatório do Norte',d:4,r:3,a:['est'],q:[{t:'cat',c:'est',n:2},{t:'focus',n:1}]},
 {id:'abismo',n:'Abismo Eterno',d:7,r:5,a:['todas'],q:[{t:'goal'},{t:'any',n:6},{t:'sleep',h:7},{t:'mood'}]}];
 const EVENTS=[
 {k:'anonovo',n:'Ano Novo, Nova Missão',f:'01-01',t:'01-15',m:['Escrever 3 objetivos para o ano','Arrumar e limpar um espaço da casa','Fazer uma atividade nova pela primeira vez']},
@@ -531,6 +937,8 @@ const QZ=[
 {k:'occ',q:'Qual é a tua ocupação principal?',t:'choice',o:OCC},
 {k:'act',q:'Quão ativo és no dia a dia?',t:'choice',o:['Sedentário','Ligeiramente ativo','Moderadamente ativo','Muito ativo']},
 {k:'fit',q:'Quantas flexões seguidas consegues fazer?',s:'Serve para acertar as quantidades das missões físicas.',t:'choice',o:['0 a 5','6 a 15','16 a 30','Mais de 30']},
+{k:'mat',q:'Que material de treino tens?',s:'Só recebes exercícios que consegues fazer. Se não tens nenhum, carrega em Seguinte: há dezenas só com o peso do corpo.',t:'multi',o:Object.values(MAT)},
+{k:'casa',q:'E o que mais tens à mão?',s:'Serve para escolher desafios das outras áreas.',t:'multi',o:Object.values(MATC)},
 {k:'sleepH',q:'Quantas horas dormes numa noite normal?',t:'choice',o:['Menos de 6','6 a 7','7 a 8','Mais de 8']},
 {k:'times',q:'A que horas costumas acordar e deitar-te?',t:'times'},
 {k:'goals',q:'O que queres melhorar?',s:'Escolhe as que quiseres.',t:'multi',o:GOALS.map(g=>g[0])},
@@ -589,7 +997,7 @@ const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|see
 const pinSvg='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-5-5 5-1-1 5-5-5-4 2-2 5 1 4-4z"/></svg>';
 
 function baseState(){return{v:3,lvl:1,xp:0,gold:0,streak:0,best:0,sDay:'',sPrev:null,goal:3,seen:'',upd:0,catXp:{},log:{},buys:[],pts:0,attr:{},cls:null,ach:{},title:'',customTitle:'',owned:['aurora','azul','simples'],skin:'aurora',look:6,jar:[],jarDay:'',fit:{m:10,e:1},frame:'simples',inv:{shield:0,potion:0,skip:0,dxp:0,dgold:0,dsafe:0},potion:'',easy:'',easyM:{m:'',n:0},pen:null,penalty:false,sound:true,surp:null,boss:null,wsum:'',mood:{},bon:{},sleep:{cur:null,logs:[],goalH:8},cnt:{all:0,cat:{},surp:0,chain:0,boss:0,buy:0,dun:0,pr:0,goalDays:0},
- profile:{name:'',age:'',sex:'',h:'',w:'',occ:'',act:'',fit:'',sleepH:'',wake:'07:30',bed:'23:30',goals:[],stress:'',screen:'',avoid:[],diet:'',time:'',pref:'Equilibrado'},onboarded:false,
+ profile:{name:'',age:'',sex:'',h:'',w:'',occ:'',act:'',fit:'',sleepH:'',wake:'07:30',bed:'23:30',goals:[],stress:'',screen:'',avoid:[],diet:'',time:'',pref:'Equilibrado',mat:null,casa:null},onboarded:false,vary:{fis:3,out:2},rollD:'',rollH:{},
  pc:{},sd:{},habits:[],bal:null,items:[],equip:{cab:null,cor:null,pes:null,ace:null},dun:null,dunDay:null,dunHist:[],rankTier:0,exam:null,skills:{},secondWeek:'',pet:{name:'Lume',xp:0},ev:{},train:[],body:[],qa:{},repMonth:'',lastExport:'',backupNag:'',ui:{mode:'dark',fs:16,open:{}},clocks:['America/Sao_Paulo','America/New_York','Asia/Tokyo'],
  prestige:0,story:[],caf:{},hard:null,hardM:'',duel:{},yr:{},breath:{d:'',n:0},remind:{m:'09:00',s:''}}}
 const T=(name,cat,rank,base,unit,freq='daily',tod='any')=>({id:uid(),name,cat,rank,base,unit,freq,tod,days:[],times:3,pin:false,done:false,goalN:null,subs:[],date:''});
@@ -624,7 +1032,7 @@ function migrate(s){
   const oldLook=!s.look;
   const b=baseState();
   for(const k in b)if(s[k]===undefined||s[k]===null&&b[k]!==null)s[k]=b[k];
-  for(const k of ['inv','sleep','cnt','easyM','profile','equip','ui','pet','breath','remind'])s[k]={...b[k],...s[k]};
+  for(const k of ['inv','sleep','cnt','easyM','profile','equip','ui','pet','breath','remind','vary'])s[k]={...b[k],...s[k]};
   s.ui.open=s.ui.open||{};
   if(oldLook){if(s.skin==='azul')s.skin='aurora';if(!s.owned.includes('aurora'))s.owned.unshift('aurora')}
   s.tasks.forEach(t=>{t.pin=!!t.pin;t.tod=t.tod||'any';t.days=t.days||[];t.times=t.times||3;t.goalN=t.goalN||null;t.subs=t.subs||[];t.date=t.date||''});
@@ -1023,10 +1431,12 @@ function card(t){
   if(t.freq==='weekly')meta.push(`<span>${Math.min(doneWeek(t.id),t.times)}/${t.times} na semana</span>`);
   if(t.freq==='rep'&&n)meta.push(`<span>×${n} hoje</span>`);
   if(t.freq==='date'&&t.date<today()&&!t.done)meta.push('<span style="color:var(--red)">atrasada</span>');
+  if(t.auto){const x=IDX.get(t.name.toLowerCase());if(x?.m.length)meta.push(`<span>${esc(MAT[x.m[0]]||MATC[x.m[0]])}</span>`)}
+  const sw=t.auto&&!d?`<button class="ib sw" data-swap="${t.id}" aria-label="Trocar ${esc(t.name)} por outro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button>`:'';
   const btn=t.goalN&&!d?`<button class="ok plus" data-prog="${t.id}" aria-label="Mais 1 em ${esc(t.name)}">+1</button>`:`<button class="ok" data-${d?'undo':'do'}="${t.id}" aria-label="${d?'Anular':'Concluir'} ${esc(t.name)}">${d?'↺':'✓'}</button>`;
   return `<div class="card${d?' done':''}${s&&!d?' surp':''}" style="--c:${esc(c.color)}">
     <div class="rk" style="--r:${RC[t.rank]}" aria-label="Dificuldade ${RK[t.rank]}">${RK[t.rank]}</div>
-    <button class="info" data-open="${t.id}"><div class="nm">${t.pin?'<span class="tag" aria-label="Fixada">• </span>':''}${esc(t.name)}${tg?` — ${esc(tg)}`:''}</div><div class="meta">${meta.join('')}</div></button>${btn}</div>`;
+    <button class="info" data-open="${t.id}"><div class="nm">${t.pin?'<span class="tag" aria-label="Fixada">• </span>':''}${esc(t.name)}${tg?` — ${esc(tg)}`:''}</div><div class="meta">${meta.join('')}</div></button>${sw}${btn}</div>`;
 }
 const BW=['fis','men','casa','sono','ali','soc','est','fis'],BD=[10,15,22,32,45,65];
 function bossInfo(){
@@ -1077,7 +1487,7 @@ function estMin(t,r){
 function fitList(m,e){
   const mx=[1,3,5][e],all=[];
   for(const t of S.tasks){
-    if(!showsToday(t)||isDone(t)||t.goalN||(!t.min&&allDay.test(t.name)))continue;
+    if(!showsToday(t)||isDone(t)||t.goalN||t.all||(!t.min&&allDay.test(t.name)))continue;
     if(t.freq==='rep'&&doneToday(t.id))continue;
     let r=t.rank;
     if(t.base)while(r>0&&(r>mx||estMin(t,r)>m))r--;
@@ -1118,6 +1528,7 @@ function renderMissions(){
   if(S.bal&&S.bal.d===d){const c=cat(S.bal.c);later.push(det('a-bal',`Missão de equilíbrio <small>${esc(c.name)} · ×1,5</small>`,`<p class="dim" style="margin:0 0 8px">Tens dado pouca atenção a ${esc(c.name)}. O Sistema propõe:</p><div class="btnrow"><b class="grow">${esc(S.bal.n)}</b>${S.bal.done?'<span class="chip on">Feita</span>':`<button class="btn sm" data-bal>Concluir</button>`}</div>`,true))}
   const ev=curEvent();
   if(ev){const dn=S.ev[ev.key]||[];later.push(det('a-ev',`Evento: ${esc(ev.n)} <small>${dn.length}/${ev.m.length}</small>`,ev.m.map((m,i)=>`<div class="row"><span class="nm">${esc(m)}</span>${dn.includes(i)?'<span class="chip on">Feita</span>':`<button class="btn sm gold" data-ev="${i}">Concluir</button>`}</div>`).join('')+`<div class="rw">Até ${ev.t.split('-').reverse().join('/')} · recompensa ×1,5 e hipótese de itens</div>`,false,'gold'))}
+  if(S.profile.mat===null)alerts.push('<button class="pane det" data-mat style="width:100%;text-align:left;padding:14px 16px"><b style="color:var(--acc)">Que material tens?</b><br><small>Diz ao Sistema e os desafios diários passam a contar com ele.</small></button>');
   const B=bossInfo();
   alerts.push(`<button class="boss" data-bossinfo style="--c:${esc(cat(B.weak).color)}">${bossSvg(B)}<span><b>${esc(B.b[0])}</b>${B.done?'<small>Derrotado esta semana</small>':`<div class="bar"><i style="width:${B.left/B.hp*100}%"></i></div><small>${B.left} de ${B.hp} de vida · fraco contra ${esc(catName(B.weak))}</small>`}</span></button>`);
   const md5=d.slice(5);if(md5>='12-15'||md5<='01-15')later.push(`<button class="pane det" data-retro style="width:100%;text-align:left;padding:14px 16px"><b style="color:var(--gold)">A tua retrospetiva de ${+d.slice(0,4)-(md5<='01-15'?1:0)} está pronta</b><br><small>Toca para veres o teu ano no Sistema.</small></button>`);
@@ -1132,8 +1543,8 @@ function renderMissions(){
   const sq=search.trim().toLowerCase();
   const ts=S.tasks.filter(t=>showsToday(t)&&(filt==='all'||t.cat===filt)&&(!sq||t.name.toLowerCase().includes(sq)));
   const open=ts.filter(t=>!isDone(t)),done=ts.filter(isDone),p=period();
-  const groups=[['g-pin','Fixadas',open.filter(t=>t.pin)]];
-  for(const k of ['manha','tarde','noite','any'])groups.push(['g-'+k,TOD[k]+(k===p?' · agora':''),open.filter(t=>!t.pin&&t.tod===k)]);
+  const groups=[['g-pin','Fixadas',open.filter(t=>t.pin)],['g-auto',`Desafios de hoje${open.some(t=>t.auto&&t.cat==='fis')?' · '+GRP[dayGroup(d)]:''}`,open.filter(t=>t.auto&&!t.pin).sort((a,b)=>(b.cat==='fis')-(a.cat==='fis'))]];
+  for(const k of ['manha','tarde','noite','any'])groups.push(['g-'+k,TOD[k]+(k===p?' · agora':''),open.filter(t=>!t.pin&&!t.auto&&t.tod===k)]);
   groups.push(['g-done','Concluídas',done]);
   const html=groups.filter(g=>g[2].length).map(([k,h,l])=>fdet(k,`${h} <small>${l.length}</small>`,`<div class="list">${l.map(card).join('')}</div>`,k!=='g-done')).join('');
   o.push(html||'<div class="pane empty" style="margin-top:8px">Sem missões aqui. Ativa ideias no Perfil.</div>');
@@ -1341,6 +1752,7 @@ function renderShop(){
 }
 
 /* ---------- desenho: perfil / mais ---------- */
+const qo=k=>QZ.find(x=>x.k===k).o;
 function renderMore(){
   const o=[],p=S.profile;
   const sel=(id,opts,v)=>`<select id="${id}"><option value="">—</option>${opts.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
@@ -1350,17 +1762,20 @@ function renderMore(){
     ${fr.map(f=>{const cur=f.w===weekKey(),a=me.n,b=f.m;return `<div class="duel"><span><b style="text-align:left;font-family:Figtree">${esc(f.n)}</b><br><small>${cur?`código de ${fmtD(f.at)} · nível ${f.l} · sequência ${f.s}`:'código de outra semana: pede um novo'}</small></span>${cur?`<b class="${a>=b?'w':''}">Tu ${a}</b><b class="${b>a?'w':''}">${esc(f.n.split(' ')[0])} ${b}</b>`:'<span></span><span></span>'}<span></span><small>${cur?`dias ativos: tu ${meAd}, ${esc(f.n.split(' ')[0])} ${f.ad}`:''}</small><button class="ib" data-delduel="${esc(f.n)}" aria-label="Remover ${esc(f.n)}">✕</button></div>`}).join('')}`,false));
   o.push(det('m-prof',`Perfil <small>${esc(p.name||'sem nome')}</small>`,`<form class="form" id="profForm">
     <label>Nome<input id="p-name" maxlength="24" value="${esc(p.name)}"></label>
-    <div class="two"><label>Idade<input id="p-age" type="number" min="8" max="100" value="${esc(p.age)}"></label><label>Género${sel('p-sex',QZ[2].o,p.sex)}</label><label>Altura (cm)<input id="p-h" type="number" min="100" max="230" value="${esc(p.h)}"></label><label>Peso (kg)<input id="p-w" type="number" min="25" max="300" step="0.1" value="${esc(p.w)}"></label></div>
+    <div class="two"><label>Idade<input id="p-age" type="number" min="8" max="100" value="${esc(p.age)}"></label><label>Género${sel('p-sex',qo('sex'),p.sex)}</label><label>Altura (cm)<input id="p-h" type="number" min="100" max="230" value="${esc(p.h)}"></label><label>Peso (kg)<input id="p-w" type="number" min="25" max="300" step="0.1" value="${esc(p.w)}"></label></div>
     <label>Ocupação${sel('p-occ',OCC,p.occ)}</label>
-    <div class="two"><label>Atividade${sel('p-act',QZ[5].o,p.act)}</label><label>Flexões seguidas${sel('p-fit',QZ[6].o,p.fit)}</label><label>Acordar<input id="p-wake" type="time" value="${esc(p.wake)}"></label><label>Deitar<input id="p-bed" type="time" value="${esc(p.bed)}"></label><label>Stress${sel('p-stress',QZ[10].o,p.stress)}</label><label>Ecrãs por dia${sel('p-screen',QZ[11].o,p.screen)}</label><label>Tempo para missões${sel('p-time',QZ[14].o,p.time)}</label><label>Ritmo${sel('p-pref',QZ[15].o,p.pref)}</label></div>
+    <div class="two"><label>Atividade${sel('p-act',qo('act'),p.act)}</label><label>Flexões seguidas${sel('p-fit',qo('fit'),p.fit)}</label><label>Acordar<input id="p-wake" type="time" value="${esc(p.wake)}"></label><label>Deitar<input id="p-bed" type="time" value="${esc(p.bed)}"></label><label>Stress${sel('p-stress',qo('stress'),p.stress)}</label><label>Ecrãs por dia${sel('p-screen',qo('screen'),p.screen)}</label><label>Tempo para missões${sel('p-time',qo('time'),p.time)}</label><label>Ritmo${sel('p-pref',qo('pref'),p.pref)}</label></div>
     <div><div style="font-size:13px;color:var(--dim);margin-bottom:4px">Objetivos</div><div class="wd">${GOALS.map(g=>`<label><input type="checkbox" data-pg="${esc(g[0])}" ${p.goals.includes(g[0])?'checked':''}>${esc(g[0])}</label>`).join('')}</div></div>
     <div class="acts"><button class="btn">Guardar perfil</button><button type="button" class="btn alt" data-suggest>Sugerir missões</button><button type="button" class="btn alt" data-requiz>Refazer questionário</button></div>
     <small>Guardar atualiza a meta de água, o objetivo de sono e as masmorras sugeridas. «Sugerir missões» acrescenta missões ao teu perfil sem apagar as atuais.</small></form>`,!p.name));
-  o.push(det('m-tasks',`Missões <small>${S.tasks.length}</small>`,S.tasks.map((t,i)=>{const c=cat(t.cat);return `<div class="row" style="--c:${esc(c.color)}"><span class="dot"></span><span class="nm">${esc(t.name)}<br><small>${esc(c.name)} · ${RK[t.rank]} · ${FREQ[t.freq]}${t.freq==='date'&&t.date?' '+fmtD(t.date):''}${t.goalN?` · ${t.goalN}×`:''}${t.subs.length?` · ${t.subs.length} passos`:''}</small></span><button class="ib" data-mv="${i}:-1" aria-label="Subir" ${i?'':'disabled'}>▲</button><button class="ib" data-mv="${i}:1" aria-label="Descer" ${i<S.tasks.length-1?'':'disabled'}>▼</button><button class="ib" data-edit="${t.id}" aria-label="Editar ${esc(t.name)}">✎</button></div>`}).join('')+`<button class="btn" data-newtask style="width:100%;margin-top:10px">+ Nova missão</button>`,false));
+  const mats=[...(p.mat||[]),...(p.casa||[])],pick=(k,v)=>`<div class="seg" style="margin:6px 0 14px">${[0,1,2,3,4,5].map(n=>`<button data-vary="${k}:${n}" aria-pressed="${v===n}">${n}</button>`).join('')}</div>`;
+  o.push(det('m-vary',`Desafios diários e material <small>${S.vary.fis+S.vary.out} por dia</small>`,`<p class="dim" style="margin:0 0 12px;font-size:14px">Mudam à meia-noite e evitam repetir os dos últimos dias. Se um não te agrada, troca-o.</p><div class="sub" style="margin:0">Exercícios por dia</div>${pick('fis',S.vary.fis)}<div class="sub" style="margin:0">Desafios das outras áreas</div>${pick('out',S.vary.out)}
+    <div class="row"><span class="nm">O meu material<br><small>${mats.length?esc(mats.join(', ')):p.mat===null?'por indicar':'nenhum'}</small></span><button class="btn alt sm" data-mat>Mudar</button></div>`,true));
+  o.push(det('m-tasks',`Missões <small>${S.tasks.filter(t=>!t.auto).length}</small>`,S.tasks.map((t,i)=>{if(t.auto)return'';const c=cat(t.cat);return `<div class="row" style="--c:${esc(c.color)}"><span class="dot"></span><span class="nm">${esc(t.name)}<br><small>${esc(c.name)} · ${RK[t.rank]} · ${FREQ[t.freq]}${t.freq==='date'&&t.date?' '+fmtD(t.date):''}${t.goalN?` · ${t.goalN}×`:''}${t.subs.length?` · ${t.subs.length} passos`:''}</small></span><button class="ib" data-mv="${i}:-1" aria-label="Subir" ${i?'':'disabled'}>▲</button><button class="ib" data-mv="${i}:1" aria-label="Descer" ${i<S.tasks.length-1?'':'disabled'}>▼</button><button class="ib" data-edit="${t.id}" aria-label="Editar ${esc(t.name)}">✎</button></div>`}).join('')+`<button class="btn" data-newtask style="width:100%;margin-top:10px">+ Nova missão</button>`,false));
   o.push(det('m-hab',`Hábitos a evitar <small>${S.habits.length}</small>`,S.habits.map(h=>`<div class="row"><span class="nm">${esc(h.n)}<br><small>desde ${fmtD(h.start)}</small></span><button class="ib" data-delhab="${h.id}" aria-label="Apagar hábito">✕</button></div>`).join('')+`<form class="add" id="habForm"><input id="habIn" class="grow" maxlength="40" placeholder="ex.: Sem roer as unhas" required><button class="btn sm">Adicionar</button></form>`,false));
-  const names=new Set(S.tasks.map(t=>t.name.toLowerCase())),groups={};
-  IDEAS.forEach((x,i)=>{const k=x.sp?'esp':x.c;(groups[k]=groups[k]||[]).push([x,i])});
-  o.push(det('m-ideas','Banco de ideias',Object.entries(groups).map(([k,l])=>{const nm=k==='esp'?'Missões especiais':CATLIB[k][0],col=k==='esp'?'var(--gold)':CATLIB[k][1],left=l.filter(([x])=>!names.has(x.n.toLowerCase())).length;return `<details class="det" style="border:0;margin:0"><summary style="padding:8px 0"><span class="dot" style="--c:${col}"></span>${nm} <small>${left} por ativar</small></summary>${l.map(([x,i])=>`<div class="row"><span class="nm">${esc(x.n)}<br><small>${RK[x.r]} · ${FREQ[x.f]}${x.b?` · base ${x.b} ${esc(x.u)}`:''}</small></span>${names.has(x.n.toLowerCase())?'<small>ativa</small>':`<button class="ib" data-idea="${i}" aria-label="Ativar ${esc(x.n)}" style="color:var(--acc)">+</button>`}</div>`).join('')}</details>`}).join(''),false));
+  const names=new Set(S.tasks.filter(t=>!t.auto).map(t=>t.name.toLowerCase())),groups={};let hid=0;
+  IDEAS.forEach((x,i)=>{if(p.mat!==null&&!canDo(x)){hid++;return}const k=x.sp?'esp':x.c;(groups[k]=groups[k]||[]).push([x,i])});
+  o.push(det('m-ideas',`Banco de ideias <small>${IDEAS.length-hid}</small>`,(hid?`<p class="dim" style="margin:0 0 6px;font-size:14px">${hid} não aparecem porque pedem material que não tens ou não combinam com a tua alimentação.</p>`:'')+Object.entries(groups).map(([k,l])=>{const nm=k==='esp'?'Missões especiais':CATLIB[k][0],col=k==='esp'?'var(--gold)':CATLIB[k][1],left=l.filter(([x])=>!names.has(x.n.toLowerCase())).length;return `<details class="det" style="border:0;margin:0"><summary style="padding:8px 0"><span class="dot" style="--c:${col}"></span>${nm} <small>${left} por ativar</small></summary>${l.map(([x,i])=>`<div class="row"><span class="nm">${esc(x.n)}<br><small>${RK[x.r]} · ${FREQ[x.f]}${x.b?` · base ${x.b} ${esc(x.u)}`:''}${x.m.length?` · ${x.m.map(m=>esc(MAT[m]||MATC[m])).join(' ou ')}`:''}${x.how?`<br>${esc(x.how)}`:''}</small></span>${names.has(x.n.toLowerCase())?'<small>ativa</small>':`<button class="ib" data-idea="${i}" aria-label="Ativar ${esc(x.n)}" style="color:var(--acc)">+</button>`}</div>`).join('')}</details>`}).join(''),false));
   o.push(det('m-chains',`Cadeias (combos) <small>${S.chains.length}</small>`,(S.chains.map(ch=>`<div class="row"><span class="nm"><b>${esc(ch.name)}</b><br><small>${ch.ids.map(task).filter(Boolean).map(t=>esc(t.name)).join(' → ')||'sem missões'}</small></span><button class="ib" data-delchain="${ch.id}" aria-label="Apagar cadeia">✕</button></div>`).join('')||'<div class="empty">Sem cadeias.</div>')+`<button class="btn alt" data-newchain style="width:100%;margin-top:8px">+ Nova cadeia</button>`,false));
   o.push(det('m-cats',`Categorias <small>${S.cats.length}</small>`,S.cats.map(c=>`<div class="row"><input type="color" value="${esc(c.color)}" data-ccol="${esc(c.id)}" aria-label="Cor de ${esc(c.name)}"><input value="${esc(c.name)}" data-cname="${esc(c.id)}" maxlength="24" aria-label="Nome da categoria"><button class="ib" data-delcat="${esc(c.id)}" aria-label="Apagar ${esc(c.name)}">✕</button></div>`).join('')+`<form class="add" id="catForm"><input type="color" id="cCol" value="#e58fb8" aria-label="Cor"><input id="cName" class="grow" placeholder="Nova categoria" maxlength="24" required><button class="btn sm">Adicionar</button></form>`,false));
   const rem=S.remind;
@@ -1390,14 +1805,16 @@ function openTask(id){
   redraw=()=>{
     note=$('f-note')?.value??note;
     const d=isDone(t),dt=doneToday(t.id),sd=sdGet(t.id);
-    openSheet(`<div class="btnrow"><h3 class="grow">${esc(t.name)}</h3><button class="ib" data-pin="${t.id}" aria-pressed="${t.pin}" aria-label="${t.pin?'Desafixar':'Fixar'}">${pinSvg}</button></div>
+    openSheet(`<div class="btnrow"><h3 class="grow">${esc(t.name)}</h3>${t.auto?'':`<button class="ib" data-pin="${t.id}" aria-pressed="${t.pin}" aria-label="${t.pin?'Desafixar':'Fixar'}">${pinSvg}</button>`}</div>
     <div class="sub"><span style="color:${esc(c.color)}">${esc(c.name)}</span> · ${FREQ[t.freq]}${t.freq==='weekly'?` · ${Math.min(doneWeek(t.id),t.times)}/${t.times} na semana`:''}${t.freq==='rep'?` · ${dt}× hoje`:''}${surpOn(t.id)?' · <b style="color:var(--gold)">Surpresa ×2</b>':''}</div>
     ${t.goalN?`<div class="btnrow" style="margin-bottom:12px"><button class="btn alt" data-prog="${t.id}" data-dv="-1" aria-label="Menos 1">−1</button><b class="grow" style="text-align:center;font:700 26px 'Gabarito'">${pcGet(t.id)} / ${t.goalN} <small style="font-size:14px">${esc(t.unit||'')}</small></b><button class="btn" data-prog="${t.id}" aria-label="Mais 1">+1</button></div>`:''}
     ${t.subs.length?`<div style="margin-bottom:12px">${t.subs.map((s,i)=>`<label class="ck"><input type="checkbox" data-sub="${t.id}:${i}" ${sd.includes(i)?'checked':''}>${esc(s)}</label>`).join('')}</div>`:''}
+    ${IDX.get(t.name.toLowerCase())?.how?`<p style="margin:0 0 14px">${esc(IDX.get(t.name.toLowerCase()).how)}</p>`:''}
     <div class="opts">${RK.map((k,r)=>`<button class="opt" data-sel="${r}" aria-pressed="${sel===r}" style="--r:${RC[r]}"><span class="rk">${k}</span><span class="tg">${target(t,r)?esc(tgtText(t,r)):RNAME[r]}</span><span class="rw">+${xpFor(t.cat,r,t.id)} XP<br>+${goldFor(r,t.id)} ouro</span></button>`).join('')}</div>
     ${d?'':`<label style="margin-top:12px">Nota (opcional)<textarea id="f-note" maxlength="300" placeholder="ex.: corri no parque, senti-me bem">${esc(note)}</textarea></label>`}
     <div class="acts">${d?'':`<button class="btn" data-confirm="${t.id}">Concluir como ${RK[sel]}</button>`}
     ${!d&&timed(t)?`<button class="btn alt" data-timer="${t.id}">Temporizador ${esc(tgtText(t,sel))}</button>`:''}
+    ${t.auto?`${d?'':`<button class="btn alt" data-swap="${t.id}">Trocar por outro</button>`}<button class="btn alt" data-keep="${t.id}">Repetir todos os dias</button>`:''}
     ${!d&&S.inv.skip?`<button class="btn alt" data-skip="${t.id}">Bilhete de pulo (${S.inv.skip})</button>`:''}
     ${dt?`<button class="btn warn" data-undo="${t.id}">Anular última</button>`:''}
     <button class="btn alt" data-close>Fechar</button></div>`);
@@ -1460,7 +1877,7 @@ function openEdit(id){
 function openChain(){
   openSheet(`<h3>Nova cadeia</h3><div class="sub">Completa todas no mesmo dia para um bónus de combo.</div>
   <form class="form" id="chainForm"><label>Nome<input id="ch-name" required maxlength="40" placeholder="ex.: Rotina da noite"></label>
-  <div style="max-height:40vh;overflow:auto">${S.tasks.map(t=>`<label class="ck row"><input type="checkbox" data-chk="${t.id}">${esc(t.name)}</label>`).join('')}</div>
+  <div style="max-height:40vh;overflow:auto">${S.tasks.filter(t=>!t.auto).map(t=>`<label class="ck row"><input type="checkbox" data-chk="${t.id}">${esc(t.name)}</label>`).join('')}</div>
   <div class="acts"><button class="btn">Criar</button><button type="button" class="btn alt" data-close>Cancelar</button></div></form>`);
   $('chainForm').onsubmit=e=>{
     e.preventDefault();
@@ -1625,6 +2042,61 @@ function closeRetro(){clearTimeout(rT);$('story').classList.remove('on');$('stor
 $('story').addEventListener('click',e=>{if(e.target.closest('button'))return;const w=innerWidth;if(e.clientX<w/3)ri=Math.max(0,ri-1);else if(ri<slides.length-1)ri++;else return;showSlide()});
 
 /* ---------- questionário ---------- */
+/* ---------- desafios que mudam todos os dias ---------- */
+function hasMat(m,p){const a=[...(p.mat||[]),...(p.casa||[])];return a.includes(MAT[m]||MATC[m])||GYM.includes(m)&&a.includes(MAT.gin)}
+function canDo(x,p=S.profile){
+  if(x.m?.length&&!x.m.some(m=>hasMat(m,p)))return false;
+  if(x.fish&&/^Veg/.test(p.diet||''))return false;
+  return true;
+}
+/* nada de saltos nem exercícios difíceis para quem está a começar ou tem 65 anos ou mais */
+const fits=(x,p=S.profile)=>canDo(x,p)&&!(x.c==='fis'&&(x.hi||x.r>=3)&&(+p.age>=65||p.fit==='0 a 5'||p.act==='Sedentário'));
+const fitMul=p=>({'0 a 5':.6,'6 a 15':1,'16 a 30':1.5,'Mais de 30':2}[p.fit]||1);
+function ideaTask(x){
+  const b=x.b&&x.c==='fis'&&/^(rep|seg|salto)/.test(x.u)?Math.max(1,Math.round(x.b*fitMul(S.profile))):x.b,t=T(x.n,x.c,x.r,b,x.u,x.f,x.o);
+  if(x.mn)t.min=x.mn;if(x.all)t.all=1;if(x.f==='weekly')t.times=x.c==='soc'?1:2;return t;
+}
+const dayNo=d=>Math.round(pd(d)/864e5);
+const dayGroup=d=>['inf','sup','cardio','core','sup','inf','mob'][dayNo(d)%7];
+/* escolhe o que não aparece há mais tempo, com um pouco de sorte à mistura */
+function pickIdea(c,g){
+  const names=new Set(S.tasks.map(t=>t.name.toLowerCase())),d=today();
+  const ok=x=>x.c===c&&!x.sp&&x.f!=='weekly'&&fits(x)&&!names.has(x.n.toLowerCase())&&S.rollH[x.n]!==d;
+  let pool=IDEAS.filter(x=>ok(x)&&(!g||x.g===g));if(!pool.length)pool=IDEAS.filter(ok);if(!pool.length)return null;
+  const own=x=>x.m.length?3:0;
+  return pool.map(x=>[x,Math.min(30,S.rollH[x.n]?diffD(S.rollH[x.n],d):30)+own(x)+Math.random()*8]).sort((a,b)=>b[1]-a[1])[0][0];
+}
+function addRoll(x,at){
+  const t=ideaTask(x);t.freq='daily';t.auto=1;t.times=3;
+  if(S.profile.pref==='Calmo')t.rank=Math.max(0,t.rank-1);
+  S.rollH[x.n]=today();if(at>=0)S.tasks.splice(at,0,t);else S.tasks.push(t);return t;
+}
+function rollDaily(){
+  const d=today();if(!S.onboarded)return;
+  if(S.rollD!==d){S.tasks=S.tasks.filter(t=>!t.auto);for(const k in S.rollH)if(diffD(S.rollH[k],d)>60)delete S.rollH[k]}
+  else S.tasks=S.tasks.filter(t=>!t.auto||doneToday(t.id)||IDX.has(t.name.toLowerCase())&&fits(IDX.get(t.name.toLowerCase())));
+  S.rollD=d;
+  const au=()=>S.tasks.filter(t=>t.auto),hasFis=S.cats.some(c=>c.id==='fis'),g=dayGroup(d);
+  const trim=(f,n)=>{let k=au().filter(f).length-n;S.tasks=S.tasks.filter(t=>!(k>0&&t.auto&&f(t)&&!doneToday(t.id)&&k--))};
+  const isF=t=>t.cat==='fis',nF=hasFis?S.vary.fis:0;trim(isF,nF);trim(t=>!isF(t),S.vary.out);
+  while(au().filter(isF).length<nF){
+    /* dois do foco do dia e depois um de outro grupo, para não cansar sempre o mesmo */
+    const k=au().filter(isF).length,o=Object.keys(GRP).filter(x=>x!==g),x=pickIdea('fis',k<2?g:o[(dayNo(d)+k)%o.length]);if(!x)break;addRoll(x);
+  }
+  const w={};for(let i=0;i<7;i++)for(const e of dayLog(dayOff(-i)))if(e.c)w[e.c]=(w[e.c]||0)+1;
+  const gc=(S.profile.goals||[]).map(x=>GOALS.find(y=>y[0]===x)?.[1]);
+  const cs=S.cats.map(c=>c.id).filter(c=>c!=='fis'&&CATLIB[c]).map(c=>[c,(w[c]||0)-(gc.includes(c)?4:0)+Math.random()*6]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  for(const c of [...cs,...cs]){if(au().filter(t=>!isF(t)).length>=S.vary.out)break;const dup=au().some(t=>t.cat===c);if(dup&&cs.some(k=>!au().some(t=>t.cat===k)))continue;const x=pickIdea(c);if(x)addRoll(x)}
+}
+function swapRoll(id){
+  const i=S.tasks.findIndex(t=>t.id===id),t=S.tasks[i];if(!t?.auto||doneToday(id))return;
+  const x=pickIdea(t.cat,IDX.get(t.name.toLowerCase())?.g);if(!x){notify('Sem alternativas','Já viste todos os desafios desta área hoje.','');return}
+  S.tasks.splice(i,1);const n=addRoll(x,i);if(S.surp?.id===id)S.surp.id=n.id;save();render();
+}
+function openMat(){
+  const p=S.profile,grp=(h,M,k)=>`<div class="sub" style="margin:14px 0 8px">${h}</div><div class="wd">${Object.values(M).map(n=>`<label><input type="checkbox" data-matk="${k}" value="${esc(n)}" ${(p[k]||[]).includes(n)?'checked':''}>${esc(n)}</label>`).join('')}</div>`;
+  openSheet(`<h3>Que material tens?</h3><div class="sub">Os desafios diários passam a usar só o que tens. Sem nada marcado, recebes exercícios com o peso do corpo.</div>${grp('Para treinar',MAT,'mat')}${grp('O resto',MATC,'casa')}<div class="acts"><button class="btn" data-matsave>Guardar</button><button class="btn alt" data-close>Cancelar</button></div>`);
+}
 function genPlan(p){
   const off=p.pref==='Calmo'?-1:p.pref==='Intenso'?1:0;
   const fm={'0 a 5':.6,'6 a 15':1,'16 a 30':1.5,'Mais de 30':2}[p.fit]||1;
@@ -1647,7 +2119,7 @@ function genPlan(p){
     'Trabalho por turnos':()=>add('sono','Dormir num quarto escuro e silencioso',1),
     'À procura de emprego':()=>add('est','Dedicar tempo à procura ou a aprender',2,30,'minutos'),
     'Reformado':()=>add('soc','Conversar com alguém',0)}[p.occ];
-  if(gc.includes('fis')){add('fis','Flexões',1,fis(5),'repetições','daily','tarde',{pin:true});add('fis','Agachamentos',1,fis(10),'repetições','daily','tarde')}
+  if(gc.includes('fis')){add('fis','Flexões',1,fis(5),'repetições','daily','tarde',{pin:true})}
   if(p.act==='Sedentário'){add('fis','Caminhar',0,fis(10),'minutos');add('fis','Alongamentos',0,5,'minutos','daily','manha')}
   else if(p.act==='Muito ativo')add('fis','Correr',3,fis(10),'minutos');
   else add('fis','Caminhar',0,15,'minutos');
@@ -1655,10 +2127,9 @@ function genPlan(p){
   if(gc.includes('ali')){add('ali','Comer legumes numa refeição',1,1,'refeições');add('ali','Tomar um pequeno-almoço a sério',1,null,'','daily','manha')}
   if(+String(p.stress)[0]>=4||gc.includes('men')){add('men','Respiração profunda',0,2,'minutos');add('men','Meditar',2,3,'minutos')}
   occ&&occ();
-  if(gc.includes('fis'))add('fis','Prancha',2,fis(20),'segundos');
   if(p.screen==='4 a 6h'||p.screen==='Mais de 6h')add('men','Uma hora sem redes sociais',3);
   if(age>=60)add('men','Passar tempo ao ar livre',1,15,'minutos');
-  for(const c of gc){let k=0;for(const x of IDEAS)if(x.c===c&&!x.sp&&k<2&&!L.some(t=>t.name===x.n)){add(x.c,x.n,x.r,x.b&&x.c==='fis'?fis(x.b):x.b,x.u,x.f,x.o);k++}}
+  for(const c of gc){let k=0;if(c!=='fis')for(const x of IDEAS)if(x.c===c&&!x.sp&&!x.all&&fits(x,p)&&k<2&&!L.some(t=>t.name===x.n)){add(x.c,x.n,x.r,x.b&&x.c==='fis'?fis(x.b):x.b,x.u,x.f,x.o);k++}}
   if(!gc.length){add('men','Escrever 3 coisas pelas quais estou grato',1,null,'','daily','noite');add('soc','Mandar mensagem a alguém de quem gosto',0)}
   const tasks=L.slice(0,ess).concat(L.slice(ess).slice(0,Math.max(2,maxT-ess)));
   if(!tasks.some(t=>t.pin)&&tasks[ess])tasks[ess].pin=true;
@@ -1670,7 +2141,7 @@ function applyPlan(plan,replace){
   for(const id of need)if(!S.cats.some(c=>c.id===id)&&CATLIB[id])S.cats.push({id,name:CATLIB[id][0],color:CATLIB[id][1]});
   let added=0;
   if(replace){S.tasks=plan.tasks;S.chains=[];defChain(S);added=plan.tasks.length}
-  else for(const t of plan.tasks){const ex=S.tasks.find(x=>x.name.toLowerCase()===t.name.toLowerCase());if(!ex){S.tasks.push(t);added++}else if(t.goalN&&!ex.goalN){ex.goalN=t.goalN;ex.unit=ex.unit||t.unit}}
+  else for(const t of plan.tasks){const ex=S.tasks.find(x=>x.name.toLowerCase()===t.name.toLowerCase());if(!ex){S.tasks.push(t);added++}else if(ex.auto){delete ex.auto;added++}else if(t.goalN&&!ex.goalN){ex.goalN=t.goalN;ex.unit=ex.unit||t.unit}}
   for(const h of plan.habits)if(!S.habits.some(x=>x.n===h.n))S.habits.push(h);
   return added;
 }
@@ -1684,7 +2155,7 @@ function quizStep(){
   else if(s.t==='hw')body=`<div class="two"><label>Altura (cm)<input id="qH" type="number" inputmode="numeric" min="100" max="230" value="${esc(qa.h||'')}" placeholder="ex.: 172"></label><label>Peso (kg)<input id="qW" type="number" inputmode="decimal" min="25" max="300" step="0.1" value="${esc(qa.w||'')}" placeholder="ex.: 68"></label></div>`;
   else if(s.t==='times')body=`<div class="two"><label>Acordo às<input id="qWake" type="time" value="${esc(qa.wake||'07:30')}"></label><label>Deito-me às<input id="qBed" type="time" value="${esc(qa.bed||'23:30')}"></label></div>`;
   else if(s.t==='choice')body=`<div class="seg">${s.o.map(x=>`<button data-qc="${esc(x)}" aria-pressed="${v===x}">${esc(x)}</button>`).join('')}</div>`;
-  else if(s.t==='multi')body=`<div class="seg">${s.o.map(x=>`<button data-qm="${esc(x)}" aria-pressed="${(v||[]).includes(x)}">${esc(x)}</button>`).join('')}</div>`;
+  else if(s.t==='multi')body=`<div class="seg" style="display:grid;grid-template-columns:1fr 1fr">${s.o.map(x=>`<button data-qm="${esc(x)}" aria-pressed="${(v||[]).includes(x)}">${esc(x)}</button>`).join('')}</div>`;
   box.innerHTML=`<div class="qz">${qi===0?`<div class="sys"><div class="hd"><span>!</span><b>SISTEMA</b></div><h3>Foste escolhido como Jogador</h3><p>Antes de começar, o Sistema precisa de te conhecer para ajustar os desafios. Demora cerca de 2 minutos. Podes saltar qualquer pergunta.</p></div>`:''}
   <div class="bar" style="margin-top:${qi?0:18}px"><i style="width:${qi/QZ.length*100}%"></i></div><small>${qi+1} de ${QZ.length}</small>
   <h2>${esc(s.q)}</h2>${s.s?`<p class="dim" style="margin:0 0 14px">${esc(s.s)}</p>`:'<div style="height:10px"></div>'}
@@ -1701,7 +2172,7 @@ function quizRead(){
   else if(s.t==='times'){qa.wake=$('qWake').value||'07:30';qa.bed=$('qBed').value||'23:30'}
 }
 function quizResult(){
-  const p={...S.profile,...qa,goals:qa.goals||[],avoid:qa.avoid||[]};
+  const p={...S.profile,...qa,goals:qa.goals||[],avoid:qa.avoid||[],mat:qa.mat||[],casa:qa.casa||[]};
   const plan=genPlan(p),replace=S.cnt.all===0;
   quizResult.plan=plan;quizResult.p=p;quizResult.replace=replace;
   const gc=(p.goals||[]).map(g=>GOALS.find(x=>x[0]===g)?.[1]).filter(Boolean);
@@ -1712,6 +2183,7 @@ function quizResult(){
   <h2 style="font-size:18px;margin-top:8px">${replace?'Missões iniciais':'Missões sugeridas a acrescentar'} <span>${plan.tasks.length}</span></h2>
   <div class="pane" style="padding:4px 12px">${plan.tasks.map(t=>`<div class="row" style="--c:${esc(CATLIB[t.cat]?.[1]||'#999')}"><span class="dot"></span><span class="nm">${esc(t.name)}${t.goalN?` <small>(${t.goalN} ${esc(t.unit)})</small>`:t.base?` <small>(${esc(tgtText(t,t.rank))})</small>`:''}</span><span class="rk" style="--r:${RC[t.rank]};width:26px;height:26px;font-size:13px">${RK[t.rank]}</span></div>`).join('')}</div>
   ${plan.habits.length?`<p class="dim" style="font-size:14px">Hábitos a evitar: ${plan.habits.map(h=>esc(h.n)).join(', ')}.</p>`:''}
+  <p>Além destas, recebes <b>${S.vary.fis+S.vary.out} desafios diferentes todos os dias</b>${p.mat.length?`, a contar com: ${esc(p.mat.join(', ').toLowerCase())}`:', só com o peso do corpo'}.</p>
   <p class="dim" style="font-size:13px">Podes mudar tudo depois no Perfil.</p>
   <div class="acts"><button class="btn alt" data-qback>Voltar</button><button class="btn big" data-qdone style="flex:2 1 200px">Despertar</button></div></div>`;
 }
@@ -1721,13 +2193,13 @@ function quizFinish(){
   const added=applyPlan(plan,replace);
   S.goal=plan.goal;S.sleep.goalH=plan.sleepGoal;
   if(p.w&&!S.body.length)S.body.push({d:today(),kg:+p.w});
-  S.onboarded=true;S.dunDay=null;
+  S.onboarded=true;S.dunDay=null;rollDaily();
   $('quiz').classList.remove('on');$('quiz').innerHTML='';
   if(S.seen===today()){const cand=S.tasks.filter(t=>showsToday(t)&&(t.freq==='daily'||t.freq==='rep')&&!isDone(t));if(!S.surp||S.surp.d!==today())S.surp=cand.length?{d:today(),id:cand[Math.floor(Math.random()*cand.length)].id,used:false}:null}
   save();route();
   notify(`Bem-vindo, ${pname()}`,`${replace?'As tuas missões iniciais estão prontas.':`Acrescentei ${added} missões sugeridas.`}\nMeta diária: ${S.goal} · Sono: ${fmtH(S.sleep.goalH)}`,'O teu despertar começou','gold');
 }
-function startQuiz(){qi=0;qa={...S.profile,goals:[...(S.profile.goals||[])],avoid:[]};quizStep()}
+function startQuiz(){qi=0;qa={...S.profile,goals:[...(S.profile.goals||[])],mat:[...(S.profile.mat||[])],casa:[...(S.profile.casa||[])],avoid:[]};quizStep()}
 
 /* ---------- eventos ---------- */
 let armed=null;
@@ -1768,6 +2240,11 @@ document.addEventListener('click',e=>{
   else if('bossinfo' in ds)openBoss();
   else if('boss' in ds)arm(b,'boss','Confirmas?',()=>{const B=bossInfo();if(B.done||B.sp)return;S.boss.sp=true;closeSheet();notify('Golpe especial!',`${B.b[1]}\n${B.b[0]}: −${Math.round(B.hp*.25)} de vida`,'');after()});
   else if('fit' in ds)openFit();
+  else if(ds.swap){if($('ov').classList.contains('on'))closeSheet();swapRoll(ds.swap)}
+  else if(ds.keep){const t=task(ds.keep);if(t){delete t.auto;closeSheet();notify('Missão guardada',`${t.name} passa a aparecer todos os dias.`,'');save();rollDaily();save();render()}}
+  else if('mat' in ds)openMat();
+  else if('matsave' in ds){const g=k=>[...document.querySelectorAll(`[data-matk="${k}"]:checked`)].map(x=>x.value);S.profile.mat=g('mat');S.profile.casa=g('casa');S.tasks=S.tasks.filter(t=>!t.auto||doneToday(t.id));closeSheet();rollDaily();notify('Material guardado','Os desafios de hoje já contam com ele.','');save();render()}
+  else if(ds.vary){const[k,n]=ds.vary.split(':');S.vary[k]=+n;rollDaily();save();render()}
   else if(ds.fitm){S.fit.m=+ds.fitm;save();redraw?.()}
   else if(ds.fite){S.fit.e=+ds.fite;save();redraw?.()}
   else if(ds.fitgo){const[i,r]=ds.fitgo.split(':');openTask(i);sel=+r;redraw?.()}
@@ -1795,14 +2272,14 @@ document.addEventListener('click',e=>{
   else if(ds.edit)openEdit(ds.edit);
   else if('newtask' in ds)openEdit(null);
   else if('newchain' in ds)openChain();
-  else if(ds.mv){const[i,dv]=ds.mv.split(':').map(Number),j=i+dv;if(j>=0&&j<S.tasks.length){[S.tasks[i],S.tasks[j]]=[S.tasks[j],S.tasks[i]];save();render()}}
+  else if(ds.mv){const[i,dv]=ds.mv.split(':').map(Number);let j=i+dv;while(S.tasks[j]?.auto)j+=dv;if(j>=0&&j<S.tasks.length){[S.tasks[i],S.tasks[j]]=[S.tasks[j],S.tasks[i]];save();render()}}
   else if(ds.deltask)arm(b,'dt'+ds.deltask,'Confirmar?',()=>{S.tasks=S.tasks.filter(t=>t.id!==ds.deltask);S.chains.forEach(c=>c.ids=c.ids.filter(i=>i!==ds.deltask));save();closeSheet();render()});
   else if(ds.delcat){
-    if(S.tasks.some(t=>t.cat===ds.delcat)){notify('Não é possível','Esta categoria ainda tem missões.','','bad');return}
+    S.tasks=S.tasks.filter(t=>!(t.auto&&t.cat===ds.delcat));if(S.tasks.some(t=>t.cat===ds.delcat)){notify('Não é possível','Esta categoria ainda tem missões.','','bad');return}
     arm(b,'dc'+ds.delcat,'?',()=>{S.cats=S.cats.filter(c=>c.id!==ds.delcat);if(filt===ds.delcat)filt='all';save();render()});
   }
   else if(ds.delhab)arm(b,'dh'+ds.delhab,'?',()=>{S.habits=S.habits.filter(h=>h.id!==ds.delhab);save();render()});
-  else if(ds.idea){const x=IDEAS[+ds.idea];ensureCat(x.c);const t=T(x.n,x.c,x.r,x.b,x.u,x.f,x.o);if(x.f==='weekly')t.times=x.c==='soc'?1:2;S.tasks.push(t);notify('Missão ativada',x.n,'');save();render()}
+  else if(ds.idea){const x=IDEAS[+ds.idea];ensureCat(x.c);const au=S.tasks.find(t=>t.auto&&t.name===x.n);if(au){delete au.auto;au.freq=x.f}else S.tasks.push(ideaTask(x));notify('Missão ativada',x.n,'');save();render()}
   else if(ds.delchain)arm(b,'ch'+ds.delchain,'?',()=>{S.chains=S.chains.filter(c=>c.id!==ds.delchain);save();render()});
   else if(ds.mode){S.ui.mode=ds.mode;save();render()}
   else if(ds.fs){S.ui.fs=+ds.fs;save();render()}
@@ -1823,7 +2300,7 @@ document.addEventListener('click',e=>{
   else if('copyexp' in ds){const ta=$('expTxt');ta.select();(navigator.clipboard?.writeText(ta.value)||Promise.reject()).then(()=>{b.textContent='Copiado!'},()=>{try{document.execCommand('copy');b.textContent='Copiado!'}catch{b.textContent='Copia à mão'}})}
   else if('dlexp' in ds){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('expTxt').value],{type:'application/json'}));a.download='sistema-autocuidado-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();b.textContent='Descarregado'}catch{b.textContent='Usa Copiar'}}
   else if('doimp' in ds)arm(b,'imp','Substituir tudo?',()=>{let x;try{x=JSON.parse($('impTxt').value)}catch{notify('Ficheiro inválido','Não consegui ler a cópia.','','bad');return}if(!x||!Array.isArray(x.tasks)){notify('Ficheiro inválido','Isto não parece uma cópia desta app.','','bad');return}S=migrate(x);S.upd=Date.now();closeSheet();save();route();notify('Progresso importado',`Nível ${S.lvl} · ${S.gold} ouro · ${S.tasks.length} missões`,'','gold')});
-  else if('reset' in ds)arm(b,'reset','Tens a certeza?',()=>{const keep={cats:S.cats,tasks:S.tasks.map(t=>({...t,done:false})),shop:S.shop,chains:S.chains,goal:S.goal,penalty:S.penalty,sound:S.sound,profile:S.profile,onboarded:true,ui:S.ui,clocks:S.clocks,habits:S.habits.map(h=>({...h,start:today(),ms:[]}))};S={...baseState(),...keep,seen:today(),wsum:weekKey(),repMonth:today().slice(0,7)};save();render();notify('Progresso reiniciado','Missões, categorias, cadeias e perfil foram mantidos.','','bad')});
+  else if('reset' in ds)arm(b,'reset','Tens a certeza?',()=>{const keep={cats:S.cats,tasks:S.tasks.filter(t=>!t.auto).map(t=>({...t,done:false})),shop:S.shop,chains:S.chains,goal:S.goal,penalty:S.penalty,sound:S.sound,profile:S.profile,onboarded:true,ui:S.ui,clocks:S.clocks,habits:S.habits.map(h=>({...h,start:today(),ms:[]}))};S={...baseState(),...keep,seen:today(),wsum:weekKey(),repMonth:today().slice(0,7)};rollDaily();save();render();notify('Progresso reiniciado','Missões, categorias, cadeias e perfil foram mantidos.','','bad')});
   else if('easysheet' in ds)openEasy();
   else if(ds.hard)arm(b,'hard'+ds.hard,'Toca outra vez para confirmar',()=>{const n=+ds.hard;S.hard={f:d,t:addD(d,n-1)};S.hardM=d.slice(0,7);closeSheet();notify('Época difícil ativa',`Até ${fmtD(S.hard.t)} basta 1 missão por dia para manter a sequência. Cuida de ti.`,'');after()});
   else if('breath' in ds)openBreath();
@@ -1933,12 +2410,13 @@ function dailyCheck(){
     S.pen=null;
   }
   if(S.penalty&&old&&count(y)<effGoal(y)){S.pen={d,n:PENS[Math.floor(Math.random()*PENS.length)],done:false};notify('Penalização',`Não cumpriste a meta de ontem.\nMissão de castigo: ${S.pen.n}`,'','bad')}
+  rollDaily();
   const cand=S.tasks.filter(t=>showsToday(t)&&(t.freq==='daily'||t.freq==='rep')&&!isDone(t));
   S.surp=cand.length?{d,id:cand[Math.floor(Math.random()*cand.length)].id,used:false}:null;
-  const cats=[...new Set(S.tasks.map(t=>t.cat))].filter(c=>IDEAS.some(x=>x.c===c&&!x.sp));
+  const cats=[...new Set(S.tasks.map(t=>t.cat))].filter(c=>IDEAS.some(x=>x.c===c&&!x.sp&&!x.all&&x.f!=='once'&&fits(x)));
   if(cats.length&&old){
     const gainC={};for(let i=1;i<=7;i++)for(const e of dayLog(dayOff(-i)))if(e.c)gainC[e.c]=(gainC[e.c]||0)+1;
-    const c=cats.sort((a,b)=>(gainC[a]||0)-(gainC[b]||0))[0],pool=IDEAS.filter(x=>x.c===c&&!x.sp&&x.f!=='once'),x=pool[hash(d)%pool.length];
+    const c=cats.sort((a,b)=>(gainC[a]||0)-(gainC[b]||0))[0],pool=IDEAS.filter(x=>x.c===c&&!x.sp&&!x.all&&x.f!=='once'&&fits(x)),x=pool[hash(d)%pool.length];
     S.bal={d,c,n:x.n+(x.b?` — ${Math.ceil(x.b*(1+.08*(S.lvl-1)))} ${x.u}`:''),r:Math.max(1,x.r),done:false};
   }else S.bal=null;
   const wk=weekKey();
@@ -1951,7 +2429,7 @@ function dailyCheck(){
   const ev=curEvent();
   const n=S.tasks.filter(showsToday).length,pins=S.tasks.filter(t=>t.pin&&showsToday(t)).map(t=>t.name),sp=S.surp?task(S.surp.id):null;
   const soon=S.tasks.filter(t=>t.freq==='date'&&!t.done&&t.date>d&&diffD(d,t.date)<=3).map(t=>`${t.name} (${fmtD(t.date)})`);
-  notify(`${pname()}, chegaram as missões diárias`,`Tens ${n} missões hoje. Cumpre ${effGoal()} para manter a sequência.${pins.length?`\nFixadas: ${pins.join(', ')}`:''}${sp?`\nMissão surpresa (×2): ${sp.name}`:''}${soon.length?`\nEm breve: ${soon.join(', ')}`:''}${ev?`\nEvento ativo: ${ev.n}`:''}`,curStreak()?`Sequência atual: ${curStreak()} dias`:'');
+  if(S.onboarded)notify(`${pname()}, chegaram as missões diárias`,`Tens ${n} missões hoje. Cumpre ${effGoal()} para manter a sequência.${pins.length?`\nFixadas: ${pins.join(', ')}`:''}${sp?`\nMissão surpresa (×2): ${sp.name}`:''}${soon.length?`\nEm breve: ${soon.join(', ')}`:''}${ev?`\nEvento ativo: ${ev.n}`:''}`,curStreak()?`Sequência atual: ${curStreak()} dias`:'');
   if(!window.claude&&old&&S.backupNag!==wk&&(!S.lastExport||diffD(S.lastExport,d)>=7)){S.backupNag=wk;notify('Cópia de segurança','Os teus dados estão só neste telemóvel. Vai a Perfil → Cópia de segurança → Exportar e guarda o texto num sítio seguro.','')}
   S.seen=d;
   if(S.upd)save();else try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
@@ -2000,7 +2478,7 @@ async function flush(){
 })();
 
 route();
-dailyCheck();if(S.onboarded){bossCheck();save()}
+dailyCheck();if(S.onboarded){if(S.rollD!==today())rollDaily();bossCheck();save()}
 tickClock();
 if(!S.onboarded)startQuiz();
 else{
