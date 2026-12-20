@@ -1,10 +1,10 @@
 // Guarda a app no telemóvel para funcionar sem internet.
 // Ao mudar a app, aumenta o número da versão para os telemóveis receberem a nova.
-const C = 'sistema-v6';
+const C = 'sistema-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
