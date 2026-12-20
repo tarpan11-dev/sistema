@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1322">
 <title>Sistema de Autocuidado</title>
-<meta name="claude:search" content="Aplicação de autocuidado gamificada ao estilo RPG, com janelas de notificação de um sistema holográfico. Começa com um questionário que personaliza as missões. Completas missões por categorias coloridas e ganhas XP, ouro, níveis, classes por exame, habilidades, equipamento com raridades e um companheiro que cresce. Tem masmorras de vários dias, chefe semanal, eventos sazonais, hábitos a evitar, temporizador de foco, diário de sono, humor, treino e peso, e relógio mundial. Parecido com um habit tracker em formato de jogo.">
+<meta name="claude:search" content="Aplicação de autocuidado gamificada ao estilo RPG, com janelas de notificação de um sistema holográfico. Começa com um questionário que personaliza as missões. Completas missões por categorias coloridas e ganhas XP, ouro, níveis, classes por exame, habilidades, equipamento com raridades e um companheiro que cresce. Tem masmorras de vários dias e portais raros, desafios e duelos com amigos por código, cartão de jogador para partilhar, forja e conjuntos de equipamento, uma crónica por capítulos, prestígio, respiração guiada, registo de cafeína, lembretes no calendário, retrospetiva do ano, chefe semanal, eventos sazonais, hábitos a evitar, temporizador de foco, diário de sono, humor, treino e peso, e relógio mundial. Parecido com um habit tracker em formato de jogo.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -242,6 +242,34 @@ nav a[aria-current=page]{color:var(--acc);background:color-mix(in srgb,var(--cy)
 .sys.bad{border-color:var(--red)}
 .sys.bad .rw{color:var(--red)}
 .sys small{display:block;margin-top:8px;font-size:11px}
+.lv.f-prestigio{border-color:var(--red);box-shadow:0 0 16px color-mix(in srgb,var(--red) 45%,transparent)}
+.dun.red{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--soft))}
+.dun.red h3 .grow{color:var(--red)}
+.breath{width:170px;height:170px;margin:18px auto;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--cy) 55%,transparent),color-mix(in srgb,var(--cy) 10%,transparent));border:2px solid var(--cy);transform:scale(.55);transition:transform 4s ease-in-out}
+.bl{text-align:center;font:600 24px "Chakra Petch"}
+#nq.full{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--gold) 28%,#05080f),#05080ff5 70%);pointer-events:auto;overflow:hidden}
+#nq.full::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(color-mix(in srgb,var(--gold) 13%,transparent) 0 6deg,transparent 6deg 18deg);animation:spin 16s linear infinite;pointer-events:none}
+#nq.full .sys{position:relative;animation:lvlup .7s cubic-bezier(.2,1.4,.4,1);padding:22px 18px}
+#nq .big{font:700 88px/1 "Chakra Petch";color:var(--gold);margin:10px 0 2px;text-shadow:0 0 26px color-mix(in srgb,var(--gold) 60%,transparent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes lvlup{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+#story{position:fixed;inset:0;z-index:35;display:none;background:var(--bg);background-image:radial-gradient(ellipse 120% 60% at 50% 0,color-mix(in srgb,var(--g2) 25%,transparent),transparent 70%)}
+#story.on{display:block}
+.st{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));text-align:center;cursor:pointer}
+.stbars{display:flex;gap:4px}
+.stbars i{flex:1;height:3px;border-radius:2px;background:var(--empty);overflow:hidden}
+.stbars i b{display:block;height:100%;width:0;background:var(--ink)}
+.stbars i.d b{width:100%}
+.stbars i.c b{animation:fill 6s linear forwards}
+@keyframes fill{to{width:100%}}
+.stc{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.stc .k{color:var(--dim);font-size:16px}
+.stc .n{font:700 60px/1.05 "Chakra Petch";color:var(--acc)}
+.stc h2{display:block;font-size:30px;margin:0}
+.cardimg{width:100%;border-radius:10px;display:block;margin-bottom:4px}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+.duel b{font-family:"Chakra Petch";text-align:right}
+.duel .w{color:var(--gold)}
 @keyframes pop{from{opacity:0;transform:scale(.9) translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -280,6 +308,7 @@ nav a[aria-current=page]{color:var(--acc);background:color-mix(in srgb,var(--cy)
 
 <div id="ov"><div id="sheet" class="pane" role="dialog" aria-modal="true"></div></div>
 <div id="quiz" role="dialog" aria-modal="true"></div>
+<div id="story" role="dialog" aria-modal="true" aria-label="Retrospetiva"></div>
 <div id="nq" aria-live="assertive"></div>
 
 <script>
@@ -315,7 +344,7 @@ const BOSSES=[['Golem da Preguiça','Treino de 45 minutos'],['Hidra do Ecrã','U
 const CONS=[{id:'shield',n:'Proteção de sequência',d:'Salva a sequência num dia falhado. Usa-se sozinha.',cost:150},{id:'potion',n:'Poção de XP',d:'Dobra o XP das missões durante o dia em que a usas.',cost:120},{id:'skip',n:'Bilhete de pulo',d:'Salta uma missão: conta para a meta e a sequência, sem XP.',cost:60},{id:'dxp',n:'Pergaminho de XP',d:'Masmorra: dobra o XP da recompensa final.',cost:150},{id:'dgold',n:'Bolsa do Mercador',d:'Masmorra: dobra o ouro da recompensa final.',cost:150},{id:'dsafe',n:'Amuleto de Retirada',d:'Masmorra: se saíres a meio, recebes a parte das recompensas dos dias já feitos.',cost:100}];
 const DITEMS=['dxp','dgold','dsafe'];
 const SKINS={azul:['Azul sistema',0,'#57c7ff','#2a7dff'],violeta:['Violeta sombrio',200,'#c49bff','#7a4dff'],carmesim:['Carmesim',200,'#ff7d97','#c8244e'],dourado:['Dourado real',300,'#ffd36b','#d08a00'],gelo:['Gelo',300,'#a9eef7','#3ab8d8']};
-const FRAMES={simples:['Simples',0],dupla:['Dupla',100],brilho:['Brilho',150],coroa:['Coroa dourada',250]};
+const FRAMES={simples:['Simples',0],dupla:['Dupla',100],brilho:['Brilho',150],coroa:['Coroa dourada',250],prestigio:['Prestígio (nível 100)',-1]};
 const RAR=['Comum','Raro','Épico','Lendário'],RARC=['#9aa6b8','#57c7ff','#b48cff','#f2c46d'],SELL=[20,50,120,300];
 const SLOTS={cab:'Cabeça',cor:'Corpo',pes:'Pés',ace:'Acessório'};
 const IT=(id,n,s,r,b,d)=>({id,n,s,r,b,d});
@@ -324,6 +353,19 @@ IT('band','Bandolete do Atleta','cab',0,{c:'fis',x:.05},'+5% XP em Físico'),IT(
 IT('tshirt','T-shirt de Treino','cor',0,{c:'fis',x:.05},'+5% XP em Físico'),IT('avental','Avental do Alquimista','cor',1,{c:'ali',x:.1},'+10% XP em Alimentação'),IT('capa','Capa do Viajante','cor',1,{dun:.1},'+10% recompensas de masmorra'),IT('armadura','Armadura da Vontade','cor',2,{c:'disc',x:.18},'+18% XP em Disciplina'),IT('manto','Manto Estelar','cor',3,{all:.08},'+8% XP em tudo'),
 IT('pantufas','Pantufas Macias','pes',0,{c:'sono',x:.05},'+5% XP em Sono'),IT('tenis','Ténis de Corrida','pes',1,{c:'fis',x:.1},'+10% XP em Físico'),IT('botas','Botas do Explorador','pes',2,{dun:.2},'+20% recompensas de masmorra'),IT('vento','Passos do Vento','pes',3,{all:.06,loot:.2},'+6% XP em tudo, +20% sorte'),
 IT('garrafa','Garrafa de Água','ace',0,{c:'ali',x:.05},'+5% XP em Alimentação'),IT('fita','Fita da Amizade','ace',0,{c:'soc',x:.05},'+5% XP em Social'),IT('pulseira','Pulseira da Calma','ace',1,{c:'men',x:.1},'+10% XP em Saúde mental'),IT('moeda','Moeda da Sorte','ace',1,{g:.08},'+8% ouro'),IT('anel','Anel do Mercador','ace',2,{g:.15},'+15% ouro'),IT('bussola','Bússola Antiga','ace',2,{loot:.3},'+30% sorte em itens'),IT('amuleto','Amuleto do Despertar','ace',3,{all:.1},'+10% XP em tudo')];
+const SETS=[['Conjunto do Atleta',['band','tshirt','tenis'],{c:'fis',x:.15},'+15% XP em Físico'],['Conjunto do Sono Profundo',['gorro','pantufas'],{c:'sono',x:.15},'+15% XP em Sono'],['Conjunto do Sábio',['oculos','coroa','pulseira'],{c:'men',x:.12},'+12% XP em Saúde mental'],['Conjunto do Mercador',['avental','anel','moeda'],{g:.15},'+15% ouro'],['Conjunto Estelar',['elmo','manto','vento','amuleto'],{all:.1,loot:.2},'+10% XP em tudo, +20% sorte']];
+const CAFS=[['Café',80],['Chá',40],['Cola',35],['Bebida energética',80]];
+const STORY=[
+['O Despertar','Uma janela azul abriu-se diante de ti: «Jogador detetado». Mais ninguém a vê. O Sistema escolheu-te, não por seres forte, mas por quereres mudar.'],
+['A névoa dos dias','Cada missão concluída deixa um rasto de luz. O Sistema explica que o mundo está coberto por uma névoa feita de dias esquecidos, e que só a constância a dissipa.'],
+['O Guardião cansado','Numa praça vazia encontras uma estátua que chora areia. Foi um Jogador que desistiu. «Não falhei por tentar fazer tudo», diz. «Falhei por tentar fazer tudo de uma vez.»'],
+['Espelhos','Os portais que surgem todos os dias não são castigos. São espelhos: cada um mostra uma parte de ti que precisa de cuidado.'],
+['A pequena chama','O companheiro que te segue cresce quando cumpres o que prometeste. O Sistema confessa: ele é feito da tua própria constância.'],
+['A Torre dos Ecos','No topo da torre ouves a tua voz de há um mês. Parece mais cansada. Percebes que já mudaste mais do que pensavas.'],
+['O portal escarlate','Um portal vermelho surge sem aviso. Os outros fogem. Tu entras, não por coragem, mas porque já confias nos teus hábitos.'],
+['A Sombra','A Sombra tem a tua cara e fala do dia em que falhaste. «Recomeçar não é falhar», respondes. A Sombra perde a forma.'],
+['Outras janelas','Descobres que não estás só: outras janelas azuis brilham pelo mundo. O Sistema diz que a força de um Jogador também se mede por quem ajuda a levantar.'],
+['O coração do Sistema','No centro de tudo não há trono nem monstro. Há apenas uma janela com uma frase: «O Sistema eras tu desde o início.»\nA história termina aqui. O caminho, não.']];
 const SKILLS=[['early','Madrugador','+15% XP em missões concluídas antes das 9h',6],['night','Coruja disciplinada','+15% XP em missões depois das 21h',6],['second','Segunda oportunidade','Uma vez por semana, um dia falhado não quebra a sequência',8],['luck','Sorte do caçador','+50% de hipótese de encontrar itens',8],['merchant','Negociante','Tudo na loja custa menos 15%',8],['combo','Mestre do combo','Bónus de combo +50%',6],['explorer','Explorador','+25% recompensas de masmorra',10],['focus','Concentração','Sessões de foco dão +50% XP',5]];
 const DUNS=[
 {id:'preguica',n:'Caverna da Preguiça',d:1,r:0,a:['fis'],q:[{t:'cat',c:'fis',n:2}]},
@@ -420,9 +462,10 @@ const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),1
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pinSvg='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-5-5 5-1-1 5-5-5-4 2-2 5 1 4-4z"/></svg>';
 
-function baseState(){return{v:3,lvl:1,xp:0,gold:0,streak:0,best:0,sDay:'',sPrev:null,goal:3,seen:'',upd:0,catXp:{},log:{},buys:[],pts:0,attr:{},cls:null,ach:{},title:'',customTitle:'',owned:['azul','simples'],skin:'azul',frame:'simples',inv:{shield:0,potion:0,skip:0,dxp:0,dgold:0,dsafe:0},potion:'',easy:'',easyM:{m:'',n:0},pen:null,penalty:false,sound:true,surp:null,boss:null,wsum:'',mood:{},bon:{},sleep:{cur:null,logs:[],goalH:8},cnt:{all:0,cat:{},surp:0,chain:0,boss:0,buy:0,dun:0,pr:0},
+function baseState(){return{v:3,lvl:1,xp:0,gold:0,streak:0,best:0,sDay:'',sPrev:null,goal:3,seen:'',upd:0,catXp:{},log:{},buys:[],pts:0,attr:{},cls:null,ach:{},title:'',customTitle:'',owned:['azul','simples'],skin:'azul',frame:'simples',inv:{shield:0,potion:0,skip:0,dxp:0,dgold:0,dsafe:0},potion:'',easy:'',easyM:{m:'',n:0},pen:null,penalty:false,sound:true,surp:null,boss:null,wsum:'',mood:{},bon:{},sleep:{cur:null,logs:[],goalH:8},cnt:{all:0,cat:{},surp:0,chain:0,boss:0,buy:0,dun:0,pr:0,goalDays:0},
  profile:{name:'',age:'',sex:'',h:'',w:'',occ:'',act:'',fit:'',sleepH:'',wake:'07:30',bed:'23:30',goals:[],stress:'',screen:'',avoid:[],diet:'',time:'',pref:'Equilibrado'},onboarded:false,
- pc:{},sd:{},habits:[],bal:null,items:[],equip:{cab:null,cor:null,pes:null,ace:null},dun:null,dunDay:null,dunHist:[],rankTier:0,exam:null,skills:{},secondWeek:'',pet:{name:'Lume',xp:0},ev:{},train:[],body:[],qa:{},repMonth:'',lastExport:'',backupNag:'',ui:{mode:'dark',fs:16,open:{}},clocks:['America/Sao_Paulo','America/New_York','Asia/Tokyo']}}
+ pc:{},sd:{},habits:[],bal:null,items:[],equip:{cab:null,cor:null,pes:null,ace:null},dun:null,dunDay:null,dunHist:[],rankTier:0,exam:null,skills:{},secondWeek:'',pet:{name:'Lume',xp:0},ev:{},train:[],body:[],qa:{},repMonth:'',lastExport:'',backupNag:'',ui:{mode:'dark',fs:16,open:{}},clocks:['America/Sao_Paulo','America/New_York','Asia/Tokyo'],
+ prestige:0,story:[],caf:{},hard:null,hardM:'',duel:{},yr:{},breath:{d:'',n:0},remind:{m:'09:00',s:''}}}
 const T=(name,cat,rank,base,unit,freq='daily',tod='any')=>({id:uid(),name,cat,rank,base,unit,freq,tod,days:[],times:3,pin:false,done:false,goalN:null,subs:[],date:''});
 function defaults(){
   const s=baseState();
@@ -446,9 +489,15 @@ function migrate(s){
     s.cnt=c;
   }
   if(s.rankTier===undefined)s.rankTier=lt;
+  if(s.cnt.goalDays===undefined)s.cnt.goalDays=Math.max(s.best||0,Object.values(s.log||{}).filter(L=>L.filter(e=>e.k!=='pen'&&e.k!=='ms').length>=(s.goal||3)).length);
+  if(!s.yr){
+    s.yr={};
+    for(const d in s.log||{}){const Y=s.yr[d.slice(0,4)]=s.yr[d.slice(0,4)]||{m:0,xp:0,cat:{},ad:0,dun:0};let any=0;for(const e of s.log[d]){if(['pen','ms','skip'].includes(e.k))continue;Y.m++;Y.xp+=e.xp||0;if(e.c)Y.cat[e.c]=(Y.cat[e.c]||0)+1;any=1}Y.ad+=any}
+    for(const h of s.dunHist||[])if(h.res==='Concluída'&&s.yr[h.d.slice(0,4)])s.yr[h.d.slice(0,4)].dun++;
+  }
   const b=baseState();
   for(const k in b)if(s[k]===undefined||s[k]===null&&b[k]!==null)s[k]=b[k];
-  for(const k of ['inv','sleep','cnt','easyM','profile','equip','ui','pet'])s[k]={...b[k],...s[k]};
+  for(const k of ['inv','sleep','cnt','easyM','profile','equip','ui','pet','breath','remind'])s[k]={...b[k],...s[k]};
   s.ui.open=s.ui.open||{};
   s.tasks.forEach(t=>{t.pin=!!t.pin;t.tod=t.tod||'any';t.days=t.days||[];t.times=t.times||3;t.goalN=t.goalN||null;t.subs=t.subs||[];t.date=t.date||''});
   if(!Array.isArray(s.chains)){s.chains=[];defChain(s)}
@@ -468,14 +517,16 @@ const tier=()=>Math.min(levelTier(),S.rankTier);
 const curStreak=()=>(S.sDay===today()||S.sDay===dayOff(-1))?S.streak:0;
 const bonus=()=>Math.min(.5,curStreak()*.02);
 const itemDef=id=>ITEMS.find(i=>i.id===id);
-const eqSum=f=>Object.values(S.equip).reduce((s,id)=>{const it=itemDef(id);return s+(it?f(it.b)||0:0)},0);
+const activeSets=()=>{const eq=Object.values(S.equip);return SETS.filter(x=>x[1].every(id=>eq.includes(id)))};
+const eqSum=f=>Object.values(S.equip).reduce((s,id)=>{const it=itemDef(id);return s+(it?f(it.b)||0:0)},0)+activeSets().reduce((s,x)=>s+(f(x[2])||0),0);
 const sk=id=>!!S.skills[id];
 function catMult(c){
   const h=new Date().getHours();
   return 1+(S.attr[c]||0)*.02+(S.cls===c?.2:0)+eqSum(b=>(b.c===c?b.x:0)+(b.all||0))+(sk('early')&&h<9?.15:0)+(sk('night')&&h>=21?.15:0);
 }
 const potionOn=()=>S.potion===today();
-const effGoal=(d=today())=>S.easy===d?1:S.goal;
+const hardOn=(d=today())=>!!S.hard&&d>=S.hard.f&&d<=S.hard.t;
+const effGoal=(d=today())=>S.easy===d||hardOn(d)?1:S.goal;
 const cat=id=>S.cats.find(c=>c.id===id)||{id,name:CATLIB[id]?.[0]||'—',color:CATLIB[id]?.[1]||'#8794ad'};
 const catName=id=>id==='todas'?'Todas':cat(id).name;
 const clsName=id=>CATLIB[id]?.[2]||'Especialista em '+cat(id).name;
@@ -492,7 +543,7 @@ const timed=t=>t.base&&/^(min|seg)/i.test(t.unit||'');
 const pcGet=id=>(S.pc[today()]||{})[id]||0;
 const sdGet=id=>(S.sd[today()]||{})[id]||[];
 const price=c=>Math.round(c*(sk('merchant')?.85:1));
-function xpFor(c,r,id,extra=1){return Math.max(1,Math.round(XF[r]*need(S.lvl)*(1+bonus())*catMult(c)*(potionOn()?2:1)*(id&&surpOn(id)?2:1)*extra))}
+function xpFor(c,r,id,extra=1){return Math.max(1,Math.round(XF[r]*need(S.lvl)*(1+bonus())*catMult(c)*(potionOn()?2:1)*(id&&surpOn(id)?2:1)*(1+.05*(S.prestige||0))*extra))}
 function goldFor(r,id,extra=1){return Math.round(GB[r]*(1+tier()*.5)*(id&&surpOn(id)?2:1)*(1+eqSum(b=>b.g||0))*extra)}
 function isDone(t){
   if(t.freq==='rep')return false;
@@ -525,19 +576,21 @@ const queue=[];let showing=false;
 function notify(title,body,rw,kind=''){queue.push({title,body,rw,kind});if(!showing)nextN()}
 function nextN(){
   const n=queue.shift(),box=$('nq');
-  if(!n){showing=false;box.innerHTML='';return}
-  showing=true;
-  box.innerHTML=`<div class="sys ${n.kind}" role="alert"><div class="hd"><span>!</span><b>SISTEMA</b></div><h3>${esc(n.title)}</h3>${n.body?`<p>${esc(n.body)}</p>`:''}${n.rw?`<div class="rw">${esc(n.rw)}</div>`:''}<small>toca para fechar${queue.length?` · mais ${queue.length}`:''}</small></div>`;
+  if(!n){showing=false;box.innerHTML='';box.classList.remove('full');return}
+  showing=true;const full=n.kind==='lvl';box.classList.toggle('full',full);
+  const big=full&&n.rw?n.rw.split(' ').pop():'';
+  box.innerHTML=`<div class="sys ${n.kind}" role="alert"><div class="hd"><span>!</span><b>SISTEMA</b></div><h3>${esc(n.title)}</h3>${big?`<div class="big">${esc(big)}</div>`:''}${n.body?`<p>${esc(n.body)}</p>`:''}${n.rw?`<div class="rw">${esc(n.rw)}</div>`:''}<small>toca para fechar${queue.length?` · mais ${queue.length}`:''}</small></div>`;
   beep(n.kind);
   try{navigator.userActivation?.hasBeenActive&&navigator.vibrate?.(n.kind==='lvl'?[60,40,120]:30)}catch{}
-  const el=box.firstChild,t=setTimeout(close,queue.length>2?1400:n.kind==='lvl'||n.body?.length>80?4200:2800);
-  function close(){clearTimeout(t);el.removeEventListener('click',close);nextN()}
-  el.addEventListener('click',close);
+  const el=box.firstChild,t=setTimeout(close,full?4500:queue.length>2?1400:n.body?.length>80?4200:2800);
+  function close(){clearTimeout(t);el.removeEventListener('click',close);box.onclick=null;box.classList.remove('full');nextN()}
+  el.addEventListener('click',close);if(full)box.onclick=e=>{if(e.target===box)close()};
 }
 
 /* ---------- XP, níveis, loot ---------- */
+const yrCur=()=>{const y=today().slice(0,4);return S.yr[y]=S.yr[y]||{m:0,xp:0,cat:{},ad:0,dun:0}};
 function award(e){
-  S.xp+=e.xp;S.gold+=e.g;if(e.c)S.catXp[e.c]=(S.catXp[e.c]||0)+e.xp;
+  S.xp+=e.xp;yrCur().xp+=e.xp;S.gold+=e.g;if(e.c)S.catXp[e.c]=(S.catXp[e.c]||0)+e.xp;
   if(e.k&&e.k!=='ms')S.pet.xp+=2;
   while(S.xp>=need(S.lvl)){
     const before=levelTier();
@@ -548,14 +601,15 @@ function award(e){
   }
 }
 function revoke(e){
-  S.xp-=e.xp;
+  S.xp-=e.xp;yrCur().xp=Math.max(0,yrCur().xp-e.xp);
   while(S.xp<0&&S.lvl>1){S.lvl--;S.xp+=need(S.lvl);S.pts=Math.max(0,S.pts-3)}
   if(S.xp<0)S.xp=0;
   S.gold=Math.max(0,S.gold-e.g);
   if(e.c)S.catXp[e.c]=Math.max(0,(S.catXp[e.c]||0)-e.xp);
   if(e.k)S.pet.xp=Math.max(0,S.pet.xp-2);
 }
-function cntAdd(e,n){if(e.k==='skip'||e.k==='pen'||e.k==='ms')return;S.cnt.all+=n;if(e.c)S.cnt.cat[e.c]=Math.max(0,(S.cnt.cat[e.c]||0)+n)}
+function cntAdd(e,n){if(e.k==='skip'||e.k==='pen'||e.k==='ms')return;S.cnt.all+=n;if(e.c)S.cnt.cat[e.c]=Math.max(0,(S.cnt.cat[e.c]||0)+n);
+  const Y=yrCur(),c=dayLog(today()).filter(x=>!['pen','ms','skip'].includes(x.k)).length;Y.m=Math.max(0,Y.m+n);if(e.c)Y.cat[e.c]=Math.max(0,(Y.cat[e.c]||0)+n);if(n>0&&c===1)Y.ad++;else if(n<0&&c===0)Y.ad=Math.max(0,Y.ad-1)}
 function rollLoot(r=0,minR=-1){
   if(minR<0){const ch=.07*(1+r*.15)*(sk('luck')?1.5:1)*(1+eqSum(b=>b.loot||0));if(Math.random()>ch)return}
   if(minR<0&&Math.random()<.3){const c=['potion','shield','skip','dxp','dgold','dsafe'][Math.floor(Math.random()*6)];S.inv[c]++;notify('Item encontrado!',CONS.find(x=>x.id===c).n,'Consumível','gold');return}
@@ -638,9 +692,10 @@ function checkStreak(){
   const d=today();
   if(count(d)>=effGoal(d)&&S.sDay!==d){
     S.sPrev={streak:S.streak,sDay:S.sDay,best:S.best};
-    S.streak=S.sDay===dayOff(-1)?S.streak+1:1;S.sDay=d;S.best=Math.max(S.best,S.streak);S.pet.xp+=5;
+    S.streak=S.sDay===dayOff(-1)?S.streak+1:1;S.sDay=d;S.best=Math.max(S.best,S.streak);S.pet.xp+=5;S.cnt.goalDays++;
+    const ch=S.cnt.goalDays/3;if(Number.isInteger(ch)&&ch<STORY.length)notify('Novo capítulo da Crónica',`«${STORY[ch][0]}» está disponível em Masmorras.`,'','gold');
     notify('Meta diária cumprida',`Sequência: ${S.streak} ${S.streak===1?'dia':'dias'} seguidos.\nBónus de XP: +${Math.round(bonus()*100)}%.`,'');
-  }else if(count(d)<effGoal(d)&&S.sDay===d&&S.sPrev){Object.assign(S,S.sPrev);S.sPrev=null;S.pet.xp=Math.max(0,S.pet.xp-5)}
+  }else if(count(d)<effGoal(d)&&S.sDay===d&&S.sPrev){Object.assign(S,S.sPrev);S.sPrev=null;S.pet.xp=Math.max(0,S.pet.xp-5);S.cnt.goalDays=Math.max(0,S.cnt.goalDays-1)}
 }
 function checkAch(){
   for(const[id,n,,t,g,f]of ACH){
@@ -661,7 +716,8 @@ function checkHabits(){
 function after(){checkChains();checkStreak();dunCheck();examCheck();checkAch();save();render()}
 
 /* ---------- masmorras ---------- */
-const dunDef=id=>DUNS.find(x=>x.id===id);
+const portalDef=()=>({id:'portal',n:'Portal Vermelho',d:1,r:Math.min(5,tier()+3),a:['todas'],q:[{t:'any',n:5},{t:'rank',r:Math.min(4,tier()+2),n:2},{t:'goal'}],red:1});
+const dunDef=id=>id==='portal'?portalDef():DUNS.find(x=>x.id===id);
 const qn=q=>q.n+(['cat','any','rank'].includes(q.t)?Math.floor(tier()/2):0);
 function reqText(q){
   const n=qn(q);
@@ -684,7 +740,8 @@ function reqOk(q,d){
 }
 function dunReward(D){
   const m=(1+eqSum(b=>b.dun||0))*(sk('explorer')?1.25:1);
-  return{xp:Math.round(XF[D.r]*need(S.lvl)*D.d*3*m),g:Math.round(GB[D.r]*D.d*6*(1+tier()*.5)*m)};
+  const k=D.red?2.5:1;
+  return{xp:Math.round(XF[D.r]*need(S.lvl)*D.d*3*m*k),g:Math.round(GB[D.r]*D.d*6*(1+tier()*.5)*m*k)};
 }
 function dunToday(){
   const d=today();
@@ -693,14 +750,15 @@ function dunToday(){
   const gc=(S.profile.goals||[]).map(g=>GOALS.find(x=>x[0]===g)?.[1]);
   const el=DUNS.filter(D=>D.q.every(q=>q.t!=='cat'||have.has(q.c))&&D.r<=Math.max(2,tier()+3));
   const sc=el.map(D=>[D,R()+(D.a.some(a=>gc.includes(a))?.6:0)]).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]).sort((a,b)=>a.r-b.r||a.d-b.d);
-  S.dunDay={d,ids:sc.map(D=>D.id)};
+  const ids=sc.map(D=>D.id);if(rng(hash(d+'|portal'))()<.15)ids.unshift('portal');
+  S.dunDay={d,ids};
   return S.dunDay.ids;
 }
-function startDun(id,item){
+function startDun(id,item,ch){
   if(S.dun)return;const D=dunDef(id);if(!D)return;
   if(item&&!(S.inv[item]>0))item='';
   if(item)S.inv[item]--;
-  S.dun={id,start:today(),days:D.d,item,done:[]};
+  S.dun={id,start:today(),days:D.d,item,done:[],ch:ch||''};
   notify('Entraste na masmorra',`${D.n}\n${D.d} ${D.d===1?'dia':'dias'} · Classe ${RK[D.r]}${item?'\nItem: '+CONS.find(c=>c.id===item).n:''}`,'Cumpre os requisitos todos os dias');
   after();
 }
@@ -713,19 +771,19 @@ function dunCheck(){
   if(S.dun.done.length>=S.dun.days){
     let{xp,g}=dunReward(D);if(S.dun.item==='dxp')xp*=2;if(S.dun.item==='dgold')g*=2;
     const b={xp,g};award(b);S.cnt.dun++;S.pet.xp+=10;
-    S.dunHist.unshift({n:D.n,r:D.r,res:'Concluída',xp,g,d});S.dunHist=S.dunHist.slice(0,15);
+    S.dunHist.unshift({id:D.id,n:D.n,r:D.r,res:'Concluída',xp,g,d,done:S.dun.done.length,days:S.dun.days,ch:S.dun.ch});S.dunHist=S.dunHist.slice(0,15);yrCur().dun++;
     S.dun=null;
     notify('Masmorra conquistada!',D.n,`+${xp} XP   +${g} ouro`,'gold');
-    rollLoot(D.r,Math.min(3,Math.floor(D.r/2)));
+    rollLoot(D.r,D.red?2:Math.min(3,Math.floor(D.r/2)));
   }
 }
 function cancelDun(){
   if(!S.dun)return;const D=dunDef(S.dun.id);
   if(S.dun.item==='dsafe'&&S.dun.done.length){
     const f=S.dun.done.length/S.dun.days,R=dunReward(D),b={xp:Math.round(R.xp*f),g:Math.round(R.g*f)};award(b);
-    S.dunHist.unshift({n:D.n,r:D.r,res:'Retirada',xp:b.xp,g:b.g,d:today()});
+    S.dunHist.unshift({id:D.id,n:D.n,r:D.r,res:'Retirada',xp:b.xp,g:b.g,d:today(),done:S.dun.done.length,days:S.dun.days});
     notify('Retirada segura',`O Amuleto protegeu-te: recebes ${Math.round(f*100)}% das recompensas.`,`+${b.xp} XP   +${b.g} ouro`,'gold');
-  }else{S.dunHist.unshift({n:D.n,r:D.r,res:'Abandonada',xp:0,g:0,d:today()});notify('Masmorra abandonada',D.n,'Sem recompensas','bad')}
+  }else{S.dunHist.unshift({id:D.id,n:D.n,r:D.r,res:'Abandonada',xp:0,g:0,d:today(),done:S.dun.done.length,days:S.dun.days});notify('Masmorra abandonada',D.n,'Sem recompensas','bad')}
   S.dunHist=S.dunHist.slice(0,15);S.dun=null;save();render();
 }
 
@@ -751,15 +809,18 @@ function petMood(){
   if(curStreak()>0||!S.sDay)return 1;
   return diffD(S.sDay,today())>2?0:1;
 }
+function petForm(){if(petStage()<2)return null;const c=Object.entries(S.catXp).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];return c?c[0]:null}
+const petFormName=()=>{const f=petForm();return f?'forma de '+clsName(f):''};
 function petSvg(){
-  const st=petStage(),m=petMood(),c='var(--cy)';
-  if(st===0)return `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="26" ry="32" fill="var(--soft)" stroke="${c}" stroke-width="3"/><path d="M34 52l8 6 6-8 8 8 8-6" fill="none" stroke="${c}" stroke-width="2.5"/></svg>`;
+  const st=petStage(),m=petMood(),f=petForm(),c=f?cat(f).color:'var(--cy)';
+  if(st===0)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="26" ry="32" fill="var(--soft)" stroke="${c}" stroke-width="3"/><path d="M34 52l8 6 6-8 8 8 8-6" fill="none" stroke="${c}" stroke-width="2.5"/></svg>`;
   const r=[0,20,25,30,34][st],cy=60;
   const eyes=m===2?`<path d="M${50-r*.4} ${cy-2}q4 -6 8 0M${50+r*.4-8} ${cy-2}q4 -6 8 0" stroke="#0d1322" stroke-width="3" fill="none"/>`:m===0?`<path d="M${50-r*.4} ${cy-4}l8 3M${50+r*.4} ${cy-4}l-8 3" stroke="#0d1322" stroke-width="3"/><circle cx="${50-r*.25}" cy="${cy+1}" r="2.5" fill="#0d1322"/><circle cx="${50+r*.25}" cy="${cy+1}" r="2.5" fill="#0d1322"/>`:`<circle cx="${50-r*.3}" cy="${cy-2}" r="3.5" fill="#0d1322"/><circle cx="${50+r*.3}" cy="${cy-2}" r="3.5" fill="#0d1322"/>`;
   const mouth=m===0?`<path d="M44 ${cy+12}q6 -5 12 0" stroke="#0d1322" stroke-width="2.5" fill="none"/>`:`<path d="M44 ${cy+9}q6 5 12 0" stroke="#0d1322" stroke-width="2.5" fill="none"/>`;
   const crown=st>=4?`<path d="M38 ${cy-r-4}l4-10 8 7 8-7 4 10z" fill="var(--gold)"/>`:'';
-  const ears=st>=2?`<path d="M${50-r*.7} ${cy-r*.6}l-6-${r*.6} ${r*.5} ${r*.25}zM${50+r*.7} ${cy-r*.6}l6-${r*.6}-${r*.5} ${r*.25}z" fill="${c}"/>`:'';
-  return `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="94" rx="${r*.8}" ry="4" fill="#0004"/><path d="M50 ${cy-r-14}q8 10 0 ${r*.4}q-8 -10 0 -${r*.4}" fill="${c}" opacity=".7"/>${ears}<circle cx="50" cy="${cy}" r="${r}" fill="${c}"/>${crown}${eyes}${mouth}</svg>`;
+  const acc=!f?'':f==='fis'?`<path d="M${50-r*.55} ${cy-r*.75}l-5-${r*.55} ${r*.35} ${r*.3}zM${50+r*.55} ${cy-r*.75}l5-${r*.55}-${r*.35} ${r*.3}z" fill="#f3e6d0"/>`:f==='men'?`<ellipse cx="50" cy="${cy-r-8}" rx="${r*.6}" ry="4" fill="none" stroke="var(--gold)" stroke-width="2.5"/>`:f==='sono'?`<path d="M${50+r+2} ${cy-r-6}a9 9 0 1 0 8 12a7 7 0 1 1-8-12z" fill="#f2e7a8"/>`:f==='soc'?`<path d="M${50+r} ${cy-r+2}c-3-5-10-2-6 3l6 5 6-5c4-5-3-8-6-3z" fill="#ff8fa8"/>`:`<path d="M${50+r*.5} ${cy-r-2}q10-10 14 0q-8 6-14 0z" fill="#7ad6a0"/>`;
+  const ears=st>=2&&f!=='fis'?`<path d="M${50-r*.7} ${cy-r*.6}l-6-${r*.6} ${r*.5} ${r*.25}zM${50+r*.7} ${cy-r*.6}l6-${r*.6}-${r*.5} ${r*.25}z" fill="${c}"/>`:'';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="50" cy="94" rx="${r*.8}" ry="4" fill="#0004"/><path d="M50 ${cy-r-14}q8 10 0 ${r*.4}q-8 -10 0 -${r*.4}" fill="${c}" opacity=".7"/>${ears}<circle cx="50" cy="${cy}" r="${r}" fill="${c}"/>${acc}${crown}${eyes}${mouth}</svg>`;
 }
 
 /* ---------- eventos ---------- */
@@ -791,7 +852,7 @@ function renderHead(){
   $('hXp').textContent=`${S.xp} / ${nd} XP`;
   const parts=[];if(bonus())parts.push(`sequência +${Math.round(bonus()*100)}%`);if(potionOn())parts.push('poção ×2');
   $('hBonus').textContent=parts.join(' · ');
-  $('hChips').innerHTML=`<span class="chip"><b style="color:var(--gold)">${S.gold}</b> ouro</span><span class="chip"><b style="color:#f2a654">${curStreak()}</b> ${curStreak()===1?'dia':'dias'}</span>${S.dun?'<span class="chip on">Na masmorra</span>':''}${potionOn()?'<span class="chip on">Poção</span>':''}${S.easy===today()?'<span class="chip on">Dia difícil</span>':''}${S.sleep.cur?'<span class="chip on">A dormir</span>':''}<span id="sync">${esc(syncTxt)}</span>`;
+  $('hChips').innerHTML=`<span class="chip"><b style="color:var(--gold)">${S.gold}</b> ouro</span><span class="chip"><b style="color:#f2a654">${curStreak()}</b> ${curStreak()===1?'dia':'dias'}</span>${S.dun?'<span class="chip on">Na masmorra</span>':''}${potionOn()?'<span class="chip on">Poção</span>':''}${S.easy===today()?'<span class="chip on">Dia difícil</span>':''}${hardOn()?`<span class="chip on">Época difícil até ${fmtD(S.hard.t)}</span>`:''}${S.prestige?`<span class="chip" style="color:var(--red)">Prestígio ${S.prestige}</span>`:''}${S.sleep.cur?'<span class="chip on">A dormir</span>':''}<span id="sync">${esc(syncTxt)}</span>`;
 }
 function tickClock(){
   const n=new Date(),el=$('clk');if(!el)return;
@@ -839,11 +900,12 @@ function renderMissions(){
   if(ev){const dn=S.ev[ev.key]||[];alerts.push(det('a-ev',`Evento: ${esc(ev.n)} <small>${dn.length}/${ev.m.length}</small>`,ev.m.map((m,i)=>`<div class="row"><span class="nm">${esc(m)}</span>${dn.includes(i)?'<span class="chip on">Feita</span>':`<button class="btn sm gold" data-ev="${i}">Concluir</button>`}</div>`).join('')+`<div class="rw">Até ${ev.t.split('-').reverse().join('/')} · recompensa ×1,5 e hipótese de itens</div>`,false,'gold'))}
   const B=bossInfo();
   alerts.push(det('a-boss',`Chefe: ${esc(B.b[0])} <small>${B.done?'derrotado':B.prog>=B.N?'desbloqueado':B.prog+'/'+B.N}</small>`,B.done?'<p class="dim" style="margin:0">Derrotado. Volta na próxima semana.</p>':B.prog>=B.N?`<p style="margin:0 0 8px">Desafio: <b>${esc(B.b[1])}</b></p><button class="btn gold sm" data-boss>Derrotei o chefe</button>`:`<p class="dim" style="margin:0">Conclui ${B.N} missões esta semana para o desbloquear.</p><div class="bar"><i style="width:${B.prog/B.N*100}%;background:var(--gold)"></i></div>`,false,'gold'));
+  const md5=d.slice(5);if(md5>='12-15'||md5<='01-15')alerts.unshift(`<button class="pane det" data-retro style="width:100%;text-align:left;padding:12px 14px;border-color:var(--gold)"><b style="color:var(--gold)">A tua retrospetiva de ${+d.slice(0,4)-(md5<='01-15'?1:0)} está pronta</b><br><small>Toca para veres o teu ano no Sistema.</small></button>`);
   o.push(alerts.join(''));
   const m=S.mood[d];
   if(!m)o.push(`<div class="pane det" style="padding:12px 14px"><div style="font-weight:600;margin-bottom:8px">Como te sentes hoje?</div><div class="moods">${MOOD.map((x,i)=>`<button data-mood="${i+1}" style="--q:${QC[i]}"><b>${i+1}</b>${x}</button>`).join('')}</div></div>`);
   const em=S.easyM.m===d.slice(0,7)?S.easyM.n:0;
-  o.push(`<div class="tools"><button class="btn alt" data-focus>Modo foco</button>${S.easy===d?'<span class="chip on">Dia difícil: meta 1</span>':`<button class="btn alt" data-easy ${em>=3?'disabled':''}>Dia difícil (${3-em}/3)</button>`}<button class="btn alt" data-search aria-pressed="${!!search}">Pesquisar</button></div>`);
+  o.push(`<div class="tools"><button class="btn alt" data-focus>Foco</button><button class="btn alt" data-breath>Respirar</button>${S.easy===d||hardOn()?'<span class="chip on">Meta 1 hoje</span>':`<button class="btn alt" data-easysheet>Dia difícil</button>`}<button class="btn alt" data-search aria-pressed="${!!search}">Pesquisar</button></div>`);
   if(search!==''||S.ui.searchOn)o.push(`<input id="searchIn" placeholder="Pesquisar missões" value="${esc(search)}" style="margin-top:8px">`);
   o.push(`<h2>Missões de hoje <span>${count(d)} feitas · meta ${Math.min(count(d),effGoal())}/${effGoal()}${m?' · humor: '+MOOD[m-1].toLowerCase():''}</span></h2>`);
   o.push(`<div class="combos">${S.chains.map(ch=>{const ids=ch.ids.filter(task),k=ids.filter(id=>doneToday(id)).length,ok=(S.bon[d]||[]).some(b=>b.ch===ch.id);return ids.length?`<span class="combo${ok?' ok2':''}">${esc(ch.name)}: ${k}/${ids.length}${ok?' ✓':''}</span>`:''}).join('')}</div>`);
@@ -880,22 +942,25 @@ function renderDungeons(){
     <div class="acts"><button class="btn warn" data-dcancel>${S.dun.item==='dsafe'?'Sair (recebes parte)':'Abandonar (perdes tudo)'}</button></div></div>`);
   }
   o.push(`<h2>Disponíveis hoje <span>novas em ${Math.floor(left/60)}h${pad(left%60)}</span></h2>`);
-  o.push(ids.map(dunDef).filter(Boolean).map(D=>{const R=dunReward(D),act=S.dun?.id===D.id;return `<div class="dun"${act?' style="border-color:var(--acc)"':''}>
+  o.push(ids.map(dunDef).filter(Boolean).map(D=>{const R=dunReward(D),act=S.dun?.id===D.id;return `<div class="dun${D.red?' red':''}"${act?' style="border-color:var(--acc)"':''}>
     <h3><span class="rk" style="--r:${RC[D.r]}">${RK[D.r]}</span><span class="grow">${esc(D.n)}</span><small>${D.d} ${D.d===1?'dia':'dias'}</small></h3>
     <div class="areas" style="margin-top:8px">${D.a.map(a=>`<span class="area" style="--c:${a==='todas'?'var(--acc)':esc(cat(a).color)}">${esc(catName(a))}</span>`).join('')}</div>
-    <div style="font-size:13px;color:var(--dim);margin-top:8px">Todos os dias:</div>
+    ${D.red?'<div class="rw" style="color:var(--red)">Só aparece raramente e só dura hoje. Recompensas ×2,5.</div>':''}<div style="font-size:13px;color:var(--dim);margin-top:8px">Todos os dias:</div>
     <ul class="req">${D.q.map(q=>`<li><i>·</i>${esc(reqText(q))}</li>`).join('')}</ul>
-    <div class="rw">Recompensa: <b>${R.xp} XP · ${R.g} ouro</b> · item ${RAR[Math.min(3,Math.floor(D.r/2))].toLowerCase()} ou melhor</div>
-    <div class="acts">${act?'<span class="chip on">Em curso</span>':`<button class="btn" data-dstart="${D.id}" ${S.dun?'disabled':''}>${S.dun?'Já estás numa masmorra':'Entrar'}</button>`}</div></div>`}).join('')||'<div class="pane empty">Sem masmorras compatíveis com as tuas missões. Ativa mais categorias.</div>');
-  o.push(det('d-hist','Histórico',S.dunHist.length?S.dunHist.map(h=>`<div class="row"><span class="rk" style="--r:${RC[h.r]};width:26px;height:26px;font-size:13px">${RK[h.r]}</span><span class="nm">${esc(h.n)}<br><small>${esc(h.res)} · ${fmtD(h.d)}</small></span><small>${h.xp?`+${h.xp} XP`:'—'}</small></div>`).join(''):'<div class="empty">Ainda não entraste em nenhuma.</div>',false));
+    <div class="rw">Recompensa: <b>${R.xp} XP · ${R.g} ouro</b> · item ${RAR[D.red?2:Math.min(3,Math.floor(D.r/2))].toLowerCase()} ou melhor</div>
+    <div class="acts">${act?'<span class="chip on">Em curso</span>':`<button class="btn" data-dstart="${D.id}" ${S.dun?'disabled':''}>${S.dun?'Já estás numa masmorra':'Entrar'}</button>`}<button class="btn alt" data-dchal="${D.id}">Desafiar um amigo</button></div></div>`}).join('')||'<div class="pane empty">Sem masmorras compatíveis com as tuas missões. Ativa mais categorias.</div>');
+  o.push(`<div class="acts"><button class="btn alt" data-openpaste>Tenho um código de amigo</button></div>`);
+  o.push(det('d-hist','Histórico',S.dunHist.length?S.dunHist.map((h,i)=>`<div class="row"><span class="rk" style="--r:${RC[h.r]};width:26px;height:26px;font-size:13px">${RK[h.r]}</span><span class="nm">${esc(h.n)}<br><small>${esc(h.res)} · ${fmtD(h.d)}</small></span><small>${h.xp?`+${h.xp} XP`:'—'}</small>${h.id?`<button class="ib" data-dres="${i}" aria-label="Partilhar resultado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>`:''}</div>`).join(''):'<div class="empty">Ainda não entraste em nenhuma.</div>',false));
+  const gd=S.cnt.goalDays;
+  o.push(det('d-story',`Crónica <small>${S.story.length}/${STORY.length} capítulos lidos</small>`,STORY.map(([t],i)=>{const need=i*3,ok=gd>=need,rd=S.story.includes(i);return `<div class="row"><span class="nm"><b>${i+1}. ${ok?esc(t):'???'}</b><br><small>${ok?(rd?'lido':'novo capítulo'):`desbloqueia com ${need} dias de meta cumprida (tens ${gd})`}</small></span>${ok?`<button class="btn sm ${rd?'alt':'gold'}" data-chap="${i}">${rd?'Reler':'Ler'}</button>`:''}</div>`}).join(''),STORY.some((_,i)=>gd>=i*3&&!S.story.includes(i))));
   o.push(det('d-how','Como funcionam',`<div class="rules"><p>A lista muda todos os dias à meia-noite e escolhe masmorras que combinam com as tuas missões e objetivos.</p><p>Ao entrares, tens de cumprir os requisitos em <b>todos os dias</b> da duração. Enquanto estiveres numa, podes ver as outras mas não entrar.</p><p>Podes abandonar a qualquer momento, mas perdes as recompensas, a não ser que leves o <b>Amuleto de Retirada</b>. Antes de entrar podes usar um item: <b>Pergaminho de XP</b> (XP a dobrar), <b>Bolsa do Mercador</b> (ouro a dobrar) ou o Amuleto. Compram-se na Loja ou encontram-se como loot.</p></div>`,false));
   $('v-masmorras').innerHTML=o.join('');
 }
-function openDunStart(id){
-  const D=dunDef(id),R=dunReward(D);let pick='';
+function openDunStart(id,ch){
+  const D=dunDef(id),R=dunReward(D);let pick='';openDunStart.ch=ch||'';
   redraw=()=>{
     openSheet(`<h3>${esc(D.n)}</h3><div class="sub">${D.d} ${D.d===1?'dia':'dias'} · Classe ${RK[D.r]} · ${D.a.map(catName).join(', ')}</div>
-    <div style="font-weight:600;margin-bottom:6px">Levar um item?</div>
+    ${ch?`<div class="rw" style="margin:-4px 0 10px">Desafio de <b>${esc(ch)}</b>. No fim, partilha o teu resultado no Histórico.</div>`:''}<div style="font-weight:600;margin-bottom:6px">Levar um item?</div>
     <div class="opts">${[['','Nenhum','Entras sem item.']].concat(DITEMS.map(k=>{const c=CONS.find(x=>x.id===k);return[k,c.n,c.d]})).map(([k,n,ds])=>`<button class="opt" data-dpick="${k}" aria-pressed="${pick===k}" style="--r:var(--acc);grid-template-columns:minmax(0,1fr) auto" ${k&&!(S.inv[k]>0)?'disabled':''}><span><span class="tg">${n}</span><br><small>${ds}</small></span><span class="rw">${k?`tens ${S.inv[k]}`:''}</span></button>`).join('')}</div>
     <div class="rw" style="margin-top:10px">Recompensa: <b>${pick==='dxp'?R.xp*2:R.xp} XP · ${pick==='dgold'?R.g*2:R.g} ouro</b> + item garantido</div>
     <div class="acts"><button class="btn" data-dgo="${id}">Iniciar masmorra</button><button class="btn alt" data-close>Cancelar</button></div>`);
@@ -923,6 +988,14 @@ function renderDiary(){
     `<details class="det" style="margin-top:10px;border:0"><summary style="padding:8px 0">Registar à mão</summary><form class="form" id="slForm"><label>Acordei no dia<input type="date" id="sl-date" value="${d}"></label><div class="two"><label>Deitei-me às<input type="time" id="sl-bed" value="${esc(S.profile.bed||'23:30')}"></label><label>Acordei às<input type="time" id="sl-wake" value="${esc(S.profile.wake||'07:30')}"></label></div><div class="moods">${SLQ.map((x,i)=>`<button type="button" data-mq="${i+1}" aria-pressed="${manQ===i+1}" style="--q:${QC[i]}"><b>${i+1}</b>${x}</button>`).join('')}</div><button class="btn">Guardar noite</button></form></details>`+
     `<details class="det" style="margin-top:0;border:0"><summary style="padding:8px 0">Histórico <small>${L.length}</small></summary>${L.length?L.slice(0,30).map(l=>`<div class="row"><span class="dot" style="--c:${QC[l.q-1]}"></span><span class="nm">${fmtD(l.end.slice(0,10))} · ${hm(l.start)} → ${hm(l.end)}<br><small>${fmtH(l.h)} · ${SLQ[l.q-1]}</small></span><button class="ib" data-sldel="${l.id}" aria-label="Apagar noite">✕</button></div>`).join(''):'<div class="empty">Sem noites.</div>'}</details>`,true));
   const m=S.mood[d],q=QUESTIONS[hash(d)%QUESTIONS.length],ans=S.qa[d];
+  const C=S.caf[d]||[],mg=C.reduce((a,x)=>a+x.mg,0),late=C.some(x=>new Date(x.t).getHours()>=16);
+  const wt=waterTask(),nl=[[],[]];for(const l of S.sleep.logs){const cf=S.caf[l.start.slice(0,10)];if(!cf)continue;nl[cf.some(x=>new Date(x.t).getHours()>=16)?1:0].push(l)}
+  const avq=a=>a.length?(a.reduce((s,l)=>s+l.q,0)/a.length).toFixed(1).replace('.',','):'—';
+  o.push(det('j-caf',`Cafeína e água <small>${mg} mg hoje${wt?` · ${pcGet(wt.id)}/${wt.goalN} copos`:''}</small>`,`${wt?`<div class="btnrow" style="margin-bottom:12px"><span class="grow"><b>Água</b><br><small>${pcGet(wt.id)} de ${wt.goalN} ${esc(wt.unit||'copos')}</small><div class="bar"><i style="width:${pcGet(wt.id)/wt.goalN*100}%"></i></div></span><button class="btn" data-prog="${wt.id}">+1 copo</button></div>`:''}
+    <div class="seg">${CAFS.map(([n,v])=>`<button data-caf="${esc(n)}:${v}">${esc(n)}<br><small>${v} mg</small></button>`).join('')}</div>
+    ${mg>400?'<p style="color:var(--red);font-size:14px;margin:10px 0 0">Passaste os 400 mg, o máximo diário recomendado para adultos.</p>':''}${late?'<p style="color:var(--gold);font-size:14px;margin:10px 0 0">Bebeste cafeína depois das 16h. Isso pode piorar o sono desta noite.</p>':''}
+    ${C.map((x,i)=>`<div class="row"><span class="nm">${esc(x.n)} <small>${new Date(x.t).toTimeString().slice(0,5)} · ${x.mg} mg</small></span><button class="ib" data-cafdel="${i}" aria-label="Apagar">✕</button></div>`).join('')}
+    <p class="dim" style="font-size:13.5px;margin:10px 0 0">Noites depois de cafeína a partir das 16h: avaliação média <b>${avq(nl[1])}</b> (${nl[1].length}). Noites sem cafeína tardia: <b>${avq(nl[0])}</b> (${nl[0].length}).</p>`,false));
   o.push(det('j-mood',`Humor e reflexão <small>${m?MOOD[m-1]:'por registar'}</small>`,`<div class="moods">${MOOD.map((x,i)=>`<button data-mood="${i+1}" aria-pressed="${m===i+1}" style="--q:${QC[i]}"><b>${i+1}</b>${x}</button>`).join('')}</div>
     <form class="form" id="qaForm" style="margin-top:14px"><label style="font-size:15px;color:var(--ink)">Pergunta do dia: <b>${esc(q)}</b><textarea id="qaIn" maxlength="600" placeholder="Escreve à vontade, só tu vês isto">${esc(ans?.a||'')}</textarea></label><button class="btn">${ans?'Atualizar':'Guardar'}</button></form>
     <details class="det" style="border:0;margin-top:4px"><summary style="padding:8px 0">Respostas anteriores</summary>${Object.keys(S.qa).sort().reverse().filter(k=>k!==d).slice(0,15).map(k=>`<div class="row"><span class="nm"><small>${fmtD(k)} · ${esc(S.qa[k].q)}</small><br>${esc(S.qa[k].a)}</span></div>`).join('')||'<div class="empty">Ainda nada.</div>'}</details>`,false));
@@ -985,6 +1058,8 @@ function radar(){
 function renderStatus(){
   const o=[],d=today();
   const st=[['Nível',S.lvl],['Classe',RK[tier()]],['Sequência',curStreak()+' d'],['Melhor',S.best+' d'],['Missões',S.cnt.all],['Masmorras',S.cnt.dun]];
+  const ry=+d.slice(0,4)-(d.slice(5,7)==='01'?1:0);
+  o.push(`<div class="tools"><button class="btn gold" data-retro>Retrospetiva ${ry}</button><button class="btn alt" data-card>Cartão de jogador</button></div>`);
   o.push(det('e-sum','Resumo',`<div class="statgrid">${st.map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join('')}</div>${radar()}<div class="rules" style="text-align:center;font-size:12.5px">${STATS.map(s=>`${s[0]} = ${s[1]}`).join(' · ')}</div>`,true));
   // classe e exame
   let cl='';
@@ -995,14 +1070,17 @@ function renderStatus(){
   if(S.cls)cl+=`<div class="row"><span class="nm"><b>${esc(clsName(S.cls))}</b><br><small>+20% de XP em ${esc(cat(S.cls).name)}</small></span></div>`;
   else if(S.lvl>=10)cl+=`<div class="row"><span class="nm"><b style="color:var(--gold)">Escolhe a tua especialização</b><br><small>Permanente. Dá +20% de XP numa categoria.</small></span></div><div class="add">${S.cats.map(c=>`<button class="btn alt sm" data-cls="${esc(c.id)}" style="flex:1 1 140px;border-color:${esc(c.color)}">${esc(clsName(c.id))}</button>`).join('')}</div>`;
   else cl+=`<div class="row"><span class="nm"><small>No nível 10 escolhes uma especialização (Guerreiro, Sábio, Guardião…).</small></span></div>`;
+  cl+=S.lvl>=100?`<div class="row"><span class="nm"><b style="color:var(--red)">Prestígio disponível</b><br><small>Voltas ao nível 1 e à classe E, mas ganhas +5% de XP para sempre e a moldura de prestígio. Mantens itens, ouro, conquistas e habilidades.</small></span><button class="btn warn sm" data-prestige>Prestígio</button></div>`:`<div class="row"><span class="nm"><small>${S.prestige?`Prestígio ${S.prestige}: +${S.prestige*5}% de XP. `:''}No nível 100 podes fazer prestígio: recomeças do nível 1 com +5% de XP permanente.</small></span></div>`;
   o.push(det('e-cls',`Classe ${RK[tier()]} <small>${S.exam?'exame em curso':lt>S.rankTier?'exame disponível':''}</small>`,cl,!!S.exam||lt>S.rankTier));
   const mx=Math.max(1,...S.cats.map(c=>S.catXp[c.id]||0));
   o.push(det('e-attr',`Atributos <small>${S.pts?S.pts+' pontos por usar':'+2% XP por ponto'}</small>`,S.cats.map(c=>{const x=S.catXp[c.id]||0,p=S.attr[c.id]||0;return `<div class="attr" style="--c:${esc(c.color)}"><span>${esc(c.name)}</span><div class="bar"><i style="width:${x/mx*100}%"></i></div><b>${p} pt${S.pts?`<button class="pl" data-attr="${esc(c.id)}" aria-label="Pôr ponto em ${esc(c.name)}">+</button>`:''}</b></div>`}).join(''),S.pts>0));
   o.push(det('e-skill',`Habilidades <small>${Object.keys(S.skills).length}/${SKILLS.length} · ${S.pts} pontos</small>`,SKILLS.map(([id,n,ds,c])=>`<div class="row"><span class="nm"><b>${n}</b><br><small>${ds}</small></span>${S.skills[id]?'<span class="chip on">Ativa</span>':`<button class="btn sm ${S.pts>=c?'':'alt'}" data-skill="${id}" ${S.pts>=c?'':'disabled'}>${c} pts</button>`}</div>`).join(''),false));
   o.push(det('e-eq',`Equipamento <small>${S.items.length}/${ITEMS.length} itens</small>`,`<div class="slots">${Object.entries(SLOTS).map(([s,n])=>{const it=itemDef(S.equip[s]);return `<div class="slot"><span class="grow"><small>${n}</small>${it?`<b style="color:${RARC[it.r]}">${esc(it.n)}</b><small>${esc(it.d)}</small>`:'<small>vazio</small>'}</span></div>`}).join('')}</div>
-   <div style="margin-top:10px;font-weight:600">Inventário</div>${S.items.length?S.items.map(itemDef).filter(Boolean).sort((a,b)=>b.r-a.r).map(it=>`<div class="row"><span class="nm"><b style="color:${RARC[it.r]}">${esc(it.n)}</b> <span class="rar" style="--rc:${RARC[it.r]}">${RAR[it.r]}</span><br><small>${SLOTS[it.s]} · ${esc(it.d)}</small></span>${S.equip[it.s]===it.id?'<span class="chip on">Equipado</span>':`<button class="btn alt sm" data-equip="${it.id}">Equipar</button>`}</div>`).join(''):'<div class="empty">As missões e masmorras podem deixar cair itens.</div>'}`,false));
+   <div style="margin-top:10px;font-weight:600">Inventário</div>${S.items.length?S.items.map(itemDef).filter(Boolean).sort((a,b)=>b.r-a.r).map(it=>`<div class="row"><span class="nm"><b style="color:${RARC[it.r]}">${esc(it.n)}</b> <span class="rar" style="--rc:${RARC[it.r]}">${RAR[it.r]}</span><br><small>${SLOTS[it.s]} · ${esc(it.d)}</small></span>${S.equip[it.s]===it.id?'<span class="chip on">Equipado</span>':`<button class="btn alt sm" data-equip="${it.id}">Equipar</button>`}</div>`).join(''):'<div class="empty">As missões e masmorras podem deixar cair itens.</div>'}
+   <div style="margin-top:12px;font-weight:600">Conjuntos</div>${SETS.map(([n,ids,,ds])=>{const eq=Object.values(S.equip),k=ids.filter(id=>eq.includes(id)).length,on=k===ids.length;return `<div class="row"><span class="nm"><b style="${on?'color:var(--gold)':''}">${esc(n)}</b> <small>${k}/${ids.length} equipados</small><br><small>${ids.map(id=>{const it=itemDef(id);return `<span style="color:${S.items.includes(id)?RARC[it.r]:'var(--dim)'}">${esc(it.n)}</span>`}).join(' · ')}<br>Bónus: ${esc(ds)}</small></span>${on?'<span class="chip on">Ativo</span>':''}</div>`}).join('')}
+   <div style="margin-top:12px;font-weight:600">Forja</div><p class="dim" style="font-size:13.5px;margin:2px 0 4px">Junta 3 itens da mesma raridade que não estejas a usar para criar um da raridade seguinte.</p>${[0,1,2].map(r=>{const fr=S.items.filter(id=>itemDef(id)?.r===r&&!Object.values(S.equip).includes(id)).length;return `<div class="row"><span class="nm"><span class="rar" style="--rc:${RARC[r]}">${RAR[r]}</span> → <span class="rar" style="--rc:${RARC[r+1]}">${RAR[r+1]}</span><br><small>${fr} livres</small></span><button class="btn sm ${fr>=3?'gold':'alt'}" data-forge="${r}" ${fr>=3?'':'disabled'}>Fundir 3</button></div>`}).join('')}`,false));
   const pl=petLevel(),ps=petStage(),nextXp=10*(pl+1)**2;
-  o.push(det('e-pet',`Companheiro <small>${esc(S.pet.name)} · ${PSTAGE[ps]}</small>`,`<div class="petbox">${petSvg()}<div class="grow"><b style="font:600 20px 'Chakra Petch'">${esc(S.pet.name)}</b><div class="dim" style="font-size:14px">${PSTAGE[ps]} · nível ${pl} · ${['abatido','tranquilo','feliz'][petMood()]}</div><div class="bar"><i style="width:${Math.min(100,(S.pet.xp-10*pl*pl)/(nextXp-10*pl*pl)*100)}%"></i></div><small>Cresce com cada missão, metas cumpridas e masmorras. Fica abatido se falhares dias.</small><form id="petForm" class="btnrow" style="margin-top:8px"><input id="petName" class="grow" maxlength="16" value="${esc(S.pet.name)}" aria-label="Nome do companheiro"><button class="btn alt sm">Mudar nome</button></form></div></div>`,false));
+  o.push(det('e-pet',`Companheiro <small>${esc(S.pet.name)} · ${PSTAGE[ps]}</small>`,`<div class="petbox">${petSvg()}<div class="grow"><b style="font:600 20px 'Chakra Petch'">${esc(S.pet.name)}</b><div class="dim" style="font-size:14px">${PSTAGE[ps]}${petFormName()?' · '+esc(petFormName()):''} · nível ${pl} · ${['abatido','tranquilo','feliz'][petMood()]}</div><div class="bar"><i style="width:${Math.min(100,(S.pet.xp-10*pl*pl)/(nextXp-10*pl*pl)*100)}%"></i></div><small>Cresce com cada missão, metas cumpridas e masmorras. Fica abatido se falhares dias. A partir de Jovem ganha a forma da categoria em que mais treinas.</small><form id="petForm" class="btnrow" style="margin-top:8px"><input id="petName" class="grow" maxlength="16" value="${esc(S.pet.name)}" aria-label="Nome do companheiro"><button class="btn alt sm">Mudar nome</button></form></div></div>`,false));
   const got=ACH.filter(a=>S.ach[a[0]]).length;
   o.push(det('e-ach',`Conquistas <small>${got}/${ACH.length}</small>`,`<div class="achs">${ACH.map(([id,n,ds,t,g])=>`<div class="ach ${S.ach[id]?'got':'lock'}"><b>${n}</b>${ds}<br>«${t}» · ${g} ouro</div>`).join('')}</div>`,false));
   const titles=ACH.filter(a=>S.ach[a[0]]).map(a=>a[3]);if(S.customTitle)titles.push(S.customTitle);
@@ -1033,7 +1111,7 @@ function renderShop(){
   const o=[];
   o.push(det('l-cons',`Consumíveis <small>${Object.values(S.inv).reduce((a,b)=>a+b,0)} no inventário</small>`,CONS.map(c=>`<div class="row"><span class="nm"><b>${c.n}</b> <small>(tens ${S.inv[c.id]})</small><br><small>${c.d}</small></span>${c.id==='potion'&&S.inv.potion?`<button class="btn sm" data-usepot ${potionOn()?'disabled':''}>${potionOn()?'Ativa':'Usar'}</button>`:''}<button class="btn gold sm" data-cbuy="${c.id}" ${S.gold<price(c.cost)?'disabled':''}>${price(c.cost)}</button></div>`).join(''),true));
   o.push(det('l-skin','Temas',Object.entries(SKINS).map(([k,[n,cost,a,b]])=>`<div class="row"><span class="swatch" style="--a:${a};--b:${b}"></span><span class="nm">${n}</span>${S.owned.includes(k)?(S.skin===k?'<span class="chip on">Em uso</span>':`<button class="btn alt sm" data-skin="${k}">Usar</button>`):`<button class="btn gold sm" data-skinbuy="${k}" ${S.gold<price(cost)?'disabled':''}>${price(cost)}</button>`}</div>`).join(''),false));
-  o.push(det('l-frame','Molduras e títulos',Object.entries(FRAMES).map(([k,[n,cost]])=>`<div class="row"><span class="nm">${n}</span>${S.owned.includes(k)?(S.frame===k?'<span class="chip on">Em uso</span>':`<button class="btn alt sm" data-frame="${k}">Usar</button>`):`<button class="btn gold sm" data-framebuy="${k}" ${S.gold<price(cost)?'disabled':''}>${price(cost)}</button>`}</div>`).join('')+`<div class="row"><span class="nm">Título personalizado<br><small>Escreve-o em Estado → Título.</small></span>${S.owned.includes('custom')?'<span class="chip on">Comprado</span>':`<button class="btn gold sm" data-ctbuy ${S.gold<price(200)?'disabled':''}>${price(200)}</button>`}</div>`,false));
+  o.push(det('l-frame','Molduras e títulos',Object.entries(FRAMES).filter(([k,[,c]])=>c>=0||S.owned.includes(k)).map(([k,[n,cost]])=>`<div class="row"><span class="nm">${n}</span>${S.owned.includes(k)?(S.frame===k?'<span class="chip on">Em uso</span>':`<button class="btn alt sm" data-frame="${k}">Usar</button>`):`<button class="btn gold sm" data-framebuy="${k}" ${S.gold<price(cost)?'disabled':''}>${price(cost)}</button>`}</div>`).join('')+`<div class="row"><span class="nm">Título personalizado<br><small>Escreve-o em Estado → Título.</small></span>${S.owned.includes('custom')?'<span class="chip on">Comprado</span>':`<button class="btn gold sm" data-ctbuy ${S.gold<price(200)?'disabled':''}>${price(200)}</button>`}</div>`,false));
   o.push(det('l-own','Recompensas pessoais',S.shop.map(s=>`<div class="row"><span class="nm">${esc(s.name)}</span><button class="btn gold sm" data-buy="${s.id}" ${S.gold<s.cost?'disabled':''}>${s.cost}</button><button class="ib" data-delshop="${s.id}" aria-label="Remover ${esc(s.name)}">✕</button></div>`).join('')+`<form class="add" id="shopForm"><input id="sName" class="grow" placeholder="Nova recompensa" maxlength="60" required><input id="sCost" type="number" min="1" placeholder="Ouro" style="width:90px" required><button class="btn sm">Adicionar</button></form>`,true));
   o.push(det('l-buys','Compras recentes',S.buys.length?S.buys.map(b=>`<div class="row"><span class="nm">${esc(b.n)}</span><small>${fmtD(b.d)} · ${b.cost} ouro</small></div>`).join(''):'<div class="empty">Ainda não compraste nada.</div>',false));
   $('v-loja').innerHTML=o.join('');
@@ -1043,6 +1121,10 @@ function renderShop(){
 function renderMore(){
   const o=[],p=S.profile;
   const sel=(id,opts,v)=>`<select id="${id}"><option value="">—</option>${opts.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  const fr=Object.values(S.duel),me=wsum(weekDays(weekKey())),meAd=weekDays(weekKey()).filter(x=>count(x)>0).length;
+  o.push(det('m-friends',`Amigos <small>${fr.length?fr.length+' em duelo':'partilhar e desafiar'}</small>`,`<div class="btnrow"><button class="btn" data-card>Cartão de jogador</button><button class="btn alt" data-duel>O meu código de duelo</button><button class="btn alt" data-openpaste>Colar código</button></div>
+    <p class="dim" style="font-size:13.5px;margin:10px 0 0">Duelo semanal: trocam códigos durante a semana e a app compara quem fez mais. Para desafiar alguém para uma masmorra, usa «Desafiar um amigo» em Masmorras.</p>
+    ${fr.map(f=>{const cur=f.w===weekKey(),a=me.n,b=f.m;return `<div class="duel"><span><b style="text-align:left;font-family:Inter">${esc(f.n)}</b><br><small>${cur?`código de ${fmtD(f.at)} · nível ${f.l} · sequência ${f.s}`:'código de outra semana: pede um novo'}</small></span>${cur?`<b class="${a>=b?'w':''}">Tu ${a}</b><b class="${b>a?'w':''}">${esc(f.n.split(' ')[0])} ${b}</b>`:'<span></span><span></span>'}<span></span><small>${cur?`dias ativos: tu ${meAd}, ${esc(f.n.split(' ')[0])} ${f.ad}`:''}</small><button class="ib" data-delduel="${esc(f.n)}" aria-label="Remover ${esc(f.n)}">✕</button></div>`}).join('')}`,false));
   o.push(det('m-prof',`Perfil <small>${esc(p.name||'sem nome')}</small>`,`<form class="form" id="profForm">
     <label>Nome<input id="p-name" maxlength="24" value="${esc(p.name)}"></label>
     <div class="two"><label>Idade<input id="p-age" type="number" min="8" max="100" value="${esc(p.age)}"></label><label>Género${sel('p-sex',QZ[2].o,p.sex)}</label><label>Altura (cm)<input id="p-h" type="number" min="100" max="230" value="${esc(p.h)}"></label><label>Peso (kg)<input id="p-w" type="number" min="25" max="300" step="0.1" value="${esc(p.w)}"></label></div>
@@ -1058,6 +1140,10 @@ function renderMore(){
   o.push(det('m-ideas','Banco de ideias',Object.entries(groups).map(([k,l])=>{const nm=k==='esp'?'Missões especiais':CATLIB[k][0],col=k==='esp'?'var(--gold)':CATLIB[k][1],left=l.filter(([x])=>!names.has(x.n.toLowerCase())).length;return `<details class="det" style="border:0;margin:0"><summary style="padding:8px 0"><span class="dot" style="--c:${col}"></span>${nm} <small>${left} por ativar</small></summary>${l.map(([x,i])=>`<div class="row"><span class="nm">${esc(x.n)}<br><small>${RK[x.r]} · ${FREQ[x.f]}${x.b?` · base ${x.b} ${esc(x.u)}`:''}</small></span>${names.has(x.n.toLowerCase())?'<small>ativa</small>':`<button class="ib" data-idea="${i}" aria-label="Ativar ${esc(x.n)}" style="color:var(--acc)">+</button>`}</div>`).join('')}</details>`}).join(''),false));
   o.push(det('m-chains',`Cadeias (combos) <small>${S.chains.length}</small>`,(S.chains.map(ch=>`<div class="row"><span class="nm"><b>${esc(ch.name)}</b><br><small>${ch.ids.map(task).filter(Boolean).map(t=>esc(t.name)).join(' → ')||'sem missões'}</small></span><button class="ib" data-delchain="${ch.id}" aria-label="Apagar cadeia">✕</button></div>`).join('')||'<div class="empty">Sem cadeias.</div>')+`<button class="btn alt" data-newchain style="width:100%;margin-top:8px">+ Nova cadeia</button>`,false));
   o.push(det('m-cats',`Categorias <small>${S.cats.length}</small>`,S.cats.map(c=>`<div class="row"><input type="color" value="${esc(c.color)}" data-ccol="${esc(c.id)}" aria-label="Cor de ${esc(c.name)}"><input value="${esc(c.name)}" data-cname="${esc(c.id)}" maxlength="24" aria-label="Nome da categoria"><button class="ib" data-delcat="${esc(c.id)}" aria-label="Apagar ${esc(c.name)}">✕</button></div>`).join('')+`<form class="add" id="catForm"><input type="color" id="cCol" value="#e58fb8" aria-label="Cor"><input id="cName" class="grow" placeholder="Nova categoria" maxlength="24" required><button class="btn sm">Adicionar</button></form>`,false));
+  const rem=S.remind;
+  o.push(det('m-rem','Lembretes no calendário',`<p class="dim" style="font-size:13.5px;margin:0 0 10px">A app não consegue avisar-te quando está fechada. Cria um evento diário no calendário do telemóvel e ele lembra-te.</p>
+    <div class="row"><span class="nm">Missões do dia</span><input type="time" id="rem-m" value="${esc(rem.m)}" style="width:110px"></div><div class="btnrow" style="padding-bottom:8px"><a class="btn alt sm" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="${calUrl('Missões do Sistema','Abre a app e cumpre as missões de hoje.',rem.m)}">Google Calendar</a>${window.claude?'':'<button class="btn alt sm" data-ics="m">Ficheiro de calendário</button>'}</div>
+    <div class="row"><span class="nm">Hora de dormir</span><input type="time" id="rem-s" value="${esc(rem.s||S.profile.bed||'23:30')}" style="width:110px"></div><div class="btnrow"><a class="btn alt sm" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="${calUrl('Hora de dormir','Carrega em «Vou dormir» na app do Sistema.',rem.s||S.profile.bed||'23:30')}">Google Calendar</a>${window.claude?'':'<button class="btn alt sm" data-ics="s">Ficheiro de calendário</button>'}</div>`,false));
   o.push(det('m-look','Aparência',`<div style="font-size:13px;color:var(--dim);margin-bottom:4px">Modo</div><div class="seg"><button data-mode="dark" aria-pressed="${S.ui.mode==='dark'}">Escuro</button><button data-mode="light" aria-pressed="${S.ui.mode==='light'}">Claro</button></div>
     <div style="font-size:13px;color:var(--dim);margin:12px 0 4px">Tamanho do texto</div><div class="seg">${[[14,'Pequeno'],[16,'Normal'],[18,'Grande'],[20,'Muito grande']].map(([v,n])=>`<button data-fs="${v}" aria-pressed="${S.ui.fs===v}">${n}</button>`).join('')}</div>`,false));
   o.push(det('m-set','Definições',`<div class="row"><label class="nm" for="goal" style="font-size:15px;color:var(--ink)">Missões por dia para a sequência</label><input id="goal" type="number" min="1" max="20" style="width:76px" value="${S.goal}"></div>
@@ -1074,7 +1160,7 @@ function render(){
 
 /* ---------- folhas ---------- */
 function openSheet(html){$('sheet').innerHTML=html;$('ov').classList.add('on')}
-function closeSheet(){stopTimer();$('ov').classList.remove('on');$('sheet').innerHTML='';redraw=null}
+function closeSheet(){stopTimer();clearTimeout(brT);$('ov').classList.remove('on');$('sheet').innerHTML='';redraw=null}
 function openTask(id){
   const t=task(id);if(!t)return;sel=t.rank;let note='';
   const c=cat(t.cat);
@@ -1182,6 +1268,138 @@ function openImport(){
   <div class="acts"><button class="btn warn" data-doimp>Importar</button><button class="btn alt" data-close>Cancelar</button></div></div>`);
   $('impFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('impTxt').value=t})};
 }
+
+/* ---------- extras: amigos, cartão, respiração, calendário, retrospetiva ---------- */
+const waterTask=()=>S.tasks.find(t=>t.goalN&&/água/i.test(t.name))||S.tasks.find(t=>t.goalN&&/copo/i.test(t.unit||''));
+const enc=o=>'SIS-'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,'');
+const dec=t=>{try{t=String(t).trim().replace(/\s/g,'').replace(/^SIS-/,'');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}catch{return null}};
+function openCode(title,sub,code){
+  openSheet(`<h3>${esc(title)}</h3><div class="sub">${esc(sub)}</div><textarea id="expTxt" readonly style="min-height:90px;font-size:13px">${esc(code)}</textarea>
+  <div class="acts">${navigator.share?'<button class="btn" data-sharetxt>Partilhar</button>':''}<button class="btn alt" data-copyexp>Copiar</button><button class="btn alt" data-close>Fechar</button></div>`);
+}
+function openPaste(){
+  openSheet(`<h3>Código de amigo</h3><div class="sub">Cola aqui o código que te enviaram: desafio de masmorra, resultado ou duelo semanal.</div><textarea id="codeIn" placeholder="SIS-…" style="min-height:90px;font-size:13px"></textarea><div class="acts"><button class="btn" data-paste>Usar código</button><button class="btn alt" data-close>Cancelar</button></div>`);
+}
+function handlePaste(txt){
+  const o=dec(txt);
+  if(!o||!o.k){notify('Código inválido','Confirma que copiaste o código completo.','','bad');return}
+  if(o.k==='dc'){
+    const D=dunDef(o.id);if(!D){notify('Código inválido','Esta masmorra não existe nesta versão.','','bad');return}
+    if(S.dun){closeSheet();notify('Já estás numa masmorra','Termina ou abandona a atual para aceitares o desafio.','','bad');return}
+    closeSheet();location.hash='#masmorras';setTimeout(()=>openDunStart(o.id,o.n||'um amigo'),50);
+  }else if(o.k==='dr'){
+    const mine=S.dunHist.find(h=>h.id===o.id);closeSheet();
+    notify(`Resultado de ${o.n||'amigo'}`,`${o.dn}\n${o.n}: ${o.res} (${o.done}/${o.days} dias)\nTu: ${mine?`${mine.res} (${mine.done??'?'}/${mine.days??'?'} dias)`:'ainda não fizeste esta masmorra'}`,mine&&o.res!=='Concluída'&&mine.res==='Concluída'?'Ganhaste o desafio!':'','gold');
+  }else if(o.k==='du'){
+    if(!o.n){notify('Código inválido','Falta o nome no código.','','bad');return}
+    S.duel[o.n]={n:String(o.n).slice(0,24),w:o.w,m:+o.m||0,xp:+o.xp||0,ad:+o.ad||0,s:+o.s||0,l:+o.l||1,at:today()};
+    closeSheet();save();location.hash='#mais';render();
+    notify('Duelo atualizado',`${o.n}: ${o.m} missões esta semana.\nVê a comparação em Perfil → Amigos.`,'');
+  }else notify('Código inválido','Não reconheço este tipo de código.','','bad');
+}
+function duelCode(){const w=weekKey(),s=wsum(weekDays(w));return enc({k:'du',n:pname(),w,m:s.n,xp:s.xp,ad:weekDays(w).filter(x=>count(x)>0).length,s:curStreak(),l:S.lvl})}
+const rrect=(x,a,b,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)};
+async function makeCard(){
+  try{await document.fonts?.ready}catch{}
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  const cs=getComputedStyle(document.documentElement),cy=cs.getPropertyValue('--cy').trim()||'#57c7ff';
+  const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#13203d');g.addColorStop(1,'#070b16');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.strokeStyle=cy;x.lineWidth=4;rrect(x,50,50,980,1250,30);x.stroke();
+  x.textAlign='center';x.fillStyle=cy;x.font='600 34px "Chakra Petch",sans-serif';x.fillText('S I S T E M A',540,130);
+  x.fillStyle='#ffffff';x.font='700 78px "Chakra Petch",sans-serif';x.fillText(pname().slice(0,20),540,240);
+  x.fillStyle='#a3afc6';x.font='500 34px Inter,sans-serif';x.fillText(`${S.title||TITLES[tier()]} · Classe ${RK[tier()]}${S.cls?' · '+clsName(S.cls):''}`,540,300);
+  x.fillStyle=cy;x.font='700 230px "Chakra Petch",sans-serif';x.fillText(S.lvl,540,535);
+  x.fillStyle='#a3afc6';x.font='600 32px "Chakra Petch",sans-serif';x.fillText('NÍVEL'+(S.prestige?'  ·  PRESTÍGIO '+S.prestige:''),540,590);
+  const st=[['Sequência',curStreak()+' d'],['Melhor',S.best+' d'],['Missões',S.cnt.all],['Masmorras',S.cnt.dun],['Itens',S.items.length],['Conquistas',Object.keys(S.ach).length]];
+  st.forEach(([k,v],i)=>{const cx=230+(i%3)*310,yy=720+Math.floor(i/3)*185;x.fillStyle='rgba(255,255,255,.06)';rrect(x,cx-140,yy-80,280,160,18);x.fill();x.fillStyle='#ffffff';x.font='700 60px "Chakra Petch",sans-serif';x.fillText(v,cx,yy+12);x.fillStyle='#a3afc6';x.font='500 28px Inter,sans-serif';x.fillText(k,cx,yy+55)});
+  try{
+    const svg=petSvg().replace(/var\(--cy\)/g,cy).replace(/var\(--soft\)/g,'#1a2440').replace(/var\(--gold\)/g,'#f2c46d');
+    const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();x.drawImage(img,450,1030,180,180);
+  }catch{}
+  x.fillStyle='#a3afc6';x.font='500 28px Inter,sans-serif';x.fillText(`${S.pet.name} · ${PSTAGE[petStage()]}`,540,1250);
+  return c;
+}
+async function openCard(){
+  openSheet('<h3>Cartão de jogador</h3><div class="sub">A preparar…</div>');
+  const c=await makeCard(),url=c.toDataURL('image/png');
+  if(!$('ov').classList.contains('on'))return;
+  openSheet(`<h3>Cartão de jogador</h3><div class="sub">Carrega sem largar na imagem para a guardar, ou partilha-a.</div><img class="cardimg" id="cardImg" src="${url}" alt="Cartão de jogador de ${esc(pname())}, nível ${S.lvl}">
+  <div class="acts">${navigator.canShare?'<button class="btn" data-sharecard>Partilhar</button>':''}${window.claude?'':'<button class="btn alt" data-dlcard>Descarregar</button>'}<button class="btn alt" data-close>Fechar</button></div>`);
+  openCard.canvas=c;
+}
+let brT=null;
+function openBreath(){
+  const total=6,P=[['Inspira',4,1],['Segura',4,1],['Expira',6,.55]];let cyc=0,ph=0;
+  openSheet(`<h3>Respiração guiada</h3><div class="sub">Inspira 4 segundos, segura 4, expira 6. São ${total} ciclos, cerca de minuto e meio.</div><div class="breath" id="br"></div><div class="bl" id="brl">Prepara-te…</div><div class="sub" id="brc" style="text-align:center"></div><div class="acts"><button class="btn alt" data-close>Parar</button></div>`);
+  const step=()=>{
+    const el=$('br');if(!el)return;
+    if(cyc>=total){closeSheet();const d=today();if(S.breath.d!==d)S.breath={d,n:0};S.breath.n++;
+      if(S.breath.n<=3)gain('breath','breath:'+Date.now(),'Respiração guiada',S.cats.some(c=>c.id==='men')?'men':null,1,1,'Respiração concluída');else notify('Respiração concluída','Já ganhaste XP 3 vezes hoje com isto, mas faz bem na mesma.','');
+      after();return}
+    const[t,sec,sc]=P[ph];el.style.transitionDuration=sec+'s';el.style.transform=`scale(${sc})`;$('brl').textContent=t;$('brc').textContent=`Ciclo ${cyc+1} de ${total}`;
+    brT=setTimeout(()=>{ph++;if(ph>2){ph=0;cyc++}step()},sec*1000);
+  };
+  brT=setTimeout(step,1200);
+}
+function openEasy(){
+  const d=today(),m=d.slice(0,7),em=S.easyM.m===m?S.easyM.n:0,hm=S.hardM===m;
+  openSheet(`<h3>Dia difícil</h3><div class="sub">Quando a vida aperta, baixa a meta para 1 missão sem perderes a sequência.</div>
+  <div class="opts"><button class="opt" style="--r:var(--acc);grid-template-columns:minmax(0,1fr) auto" data-easy ${em>=3?'disabled':''}><span><span class="tg">Só hoje</span><br><small>Até 3 vezes por mês. Restam ${3-em}.</small></span></button>
+  ${[3,5,7].map(n=>`<button class="opt" style="--r:var(--acc);grid-template-columns:minmax(0,1fr) auto" data-hard="${n}" ${hm?'disabled':''}><span><span class="tg">Época difícil: ${n} dias</span><br><small>Para semanas de exames, doença ou muito trabalho. 1 vez por mês${hm?' (já usaste este mês)':''}.</small></span></button>`).join('')}</div>
+  <div class="acts"><button class="btn alt" data-close>Fechar</button></div>`);
+}
+function calStart(t){const d=new Date(),[h,mi]=(t||'09:00').split(':').map(Number);d.setHours(h,mi,0,0);return d}
+const icsD=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+function calUrl(title,desc,t){
+  const a=calStart(t),b=new Date(a.getTime()+15*60000);let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch{}
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&details='+encodeURIComponent(desc)+'&dates='+icsD(a)+'/'+icsD(b)+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+(tz?'&ctz='+encodeURIComponent(tz):'');
+}
+function icsFile(title,desc,t){
+  const a=calStart(t),now=new Date(),z=now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sistema de Autocuidado//PT','BEGIN:VEVENT','UID:'+uid()+'@sistema','DTSTAMP:'+z,'DTSTART:'+icsD(a),'DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:'+title,'DESCRIPTION:'+desc,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+title,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function openChap(i){
+  const[t,txt]=STORY[i],first=!S.story.includes(i);
+  openSheet(`<div class="sub" style="margin:0">Crónica · capítulo ${i+1} de ${STORY.length}</div><h3>${esc(t)}</h3><p style="white-space:pre-line;font-size:17px;line-height:1.6">${esc(txt)}</p><div class="acts">${i+1<STORY.length&&S.cnt.goalDays>=(i+1)*3?`<button class="btn" data-chap="${i+1}">Capítulo seguinte</button>`:''}<button class="btn alt" data-close>Fechar</button></div>`);
+  if(first){S.story.push(i);const b={xp:Math.round(.3*need(S.lvl)),g:15};award(b);notify('Capítulo desbloqueado',t,`+${b.xp} XP   +${b.g} ouro`,'gold');after()}
+}
+function forge(r){
+  const eq=Object.values(S.equip),fr=S.items.filter(id=>itemDef(id)?.r===r&&!eq.includes(id));if(fr.length<3)return;
+  const use=fr.slice(0,3);S.items=S.items.filter(id=>!use.includes(id));
+  const pool=ITEMS.filter(i=>i.r===r+1&&!S.items.includes(i.id));
+  if(!pool.length){S.gold+=SELL[r+1];notify('Forja','Já tens todos os itens da raridade seguinte. Recebes ouro.',`+${SELL[r+1]} ouro`,'gold')}
+  else{const it=pool[Math.floor(Math.random()*pool.length)];S.items.push(it.id);if(!S.equip[it.s])S.equip[it.s]=it.id;notify('Forja concluída',`${use.map(id=>itemDef(id).n).join(' + ')}\n→ ${it.n} (${RAR[it.r]})\n${it.d}`,RAR[it.r],'gold')}
+  after();
+}
+function startSleep(){if(S.sleep.cur)return;S.sleep.cur=ldt(new Date());notify(`Boa noite, ${pname()}`,`Registo de sono iniciado às ${hm(S.sleep.cur)}.\nCarrega em «Acordei» quando acordares.`,'');save();render()}
+let slides=[],ri=0,rT=null;
+function openRetro(){
+  const now=today(),y=+now.slice(0,4)-(now.slice(5,7)==='01'?1:0),ys=String(y),Y=S.yr[ys]||{m:0,xp:0,cat:{},ad:0,dun:0};
+  const fc=Object.entries(Y.cat).sort((a,b)=>b[1]-a[1])[0],av=a=>a.reduce((s,x)=>s+x,0)/a.length;
+  const sl=S.sleep.logs.filter(l=>l.end.startsWith(ys)),md=Object.entries(S.mood).filter(([k])=>k.startsWith(ys)).map(x=>x[1]);
+  const tr=S.train.filter(t=>t.d.startsWith(ys)).length,qa=Object.keys(S.qa).filter(k=>k.startsWith(ys)).length;
+  const N=(k,n,sub)=>`<div class="k">${k}</div><div class="n">${n}</div>${sub?`<div class="k">${sub}</div>`:''}`;
+  slides=[
+    `<div class="sys" style="margin:0 auto;animation:none"><div class="hd"><span>!</span><b>SISTEMA</b></div><h3>Retrospetiva ${y}</h3><p>${esc(pname())}, o Sistema reuniu os teus registos do ano.</p></div>`,
+    N('Missões concluídas',Y.m,`em ${Y.ad} ${Y.ad===1?'dia ativo':'dias ativos'}`),
+    N('Experiência ganha',Y.xp+' XP',`chegaste ao nível ${S.lvl}${S.prestige?` (prestígio ${S.prestige})`:''} e à classe ${RK[tier()]}`),
+    fc?`<div class="k">A tua categoria favorita</div><h2 style="color:${esc(cat(fc[0]).color)};font-size:44px">${esc(cat(fc[0]).name)}</h2><div class="k">${fc[1]} missões${S.cls?` · especialização: ${esc(clsName(S.cls))}`:''}</div>`:N('Categoria favorita','—','ainda por descobrir'),
+    sl.length?N('Sono por noite',fmtH(av(sl.map(l=>l.h))),`${sl.length} ${sl.length===1?'noite registada':'noites registadas'} · avaliação média ${av(sl.map(l=>l.q)).toFixed(1).replace('.',',')}/5`):N('Sono','—','ainda sem noites registadas'),
+    N('Melhor sequência',S.best+(S.best===1?' dia':' dias'),`${Y.dun||0} masmorras conquistadas · ${S.items.length} itens · ${Object.keys(S.ach).length} conquistas`),
+    N('Treinos registados',tr,`${S.cnt.pr} recordes pessoais · ${qa} reflexões${md.length?` · humor médio ${av(md).toFixed(1).replace('.',',')}/5`:''}`),
+    `<div style="width:170px;margin:0 auto">${petSvg()}</div><div class="k">${esc(S.pet.name)} esteve contigo este ano</div><h2>${PSTAGE[petStage()]}${petFormName()?' · '+esc(petFormName()):''}</h2>`,
+    `<h2>Que venha ${y+1}</h2><div class="k">O Sistema estará à tua espera.</div><div class="acts" style="justify-content:center"><button class="btn" data-card>Criar cartão</button><button class="btn alt" data-rclose>Fechar</button></div>`];
+  ri=0;showSlide();
+}
+function showSlide(){
+  clearTimeout(rT);const box=$('story');
+  box.innerHTML=`<div class="st"><div class="stbars">${slides.map((_,i)=>`<i class="${i<ri?'d':i===ri?'c':''}"><b></b></i>`).join('')}</div><div class="btnrow" style="justify-content:flex-end;margin-top:8px"><button class="ib" data-rclose aria-label="Fechar">✕</button></div><div class="stc">${slides[ri]}</div><small class="dim">${ri<slides.length-1?'toca à direita para avançar, à esquerda para voltar':''}</small></div>`;
+  box.classList.add('on');
+  if(ri<slides.length-1)rT=setTimeout(()=>{ri++;showSlide()},6000);
+}
+function closeRetro(){clearTimeout(rT);$('story').classList.remove('on');$('story').innerHTML=''}
+$('story').addEventListener('click',e=>{if(e.target.closest('button'))return;const w=innerWidth;if(e.clientX<w/3)ri=Math.max(0,ri-1);else if(ri<slides.length-1)ri++;else return;showSlide()});
 
 /* ---------- questionário ---------- */
 function genPlan(p){
@@ -1320,7 +1538,7 @@ document.addEventListener('click',e=>{
   else if('close' in ds)closeSheet();
   else if(ds.mood){S.mood[d]=+ds.mood;dunCheck();checkAch();save();render()}
   else if('search' in ds){S.ui.searchOn=!S.ui.searchOn;if(!S.ui.searchOn)search='';render()}
-  else if('easy' in ds)arm(b,'easy','Confirmar?',()=>{const m=d.slice(0,7);if(S.easyM.m!==m)S.easyM={m,n:0};if(S.easyM.n>=3)return;S.easyM.n++;S.easy=d;notify('Modo dia difícil','Hoje basta 1 missão para manter a sequência. Cuida de ti.','');after()});
+  else if('easy' in ds)arm(b,'easy','Toca outra vez para confirmar',()=>{closeSheet();const m=d.slice(0,7);if(S.easyM.m!==m)S.easyM={m,n:0};if(S.easyM.n>=3)return;S.easyM.n++;S.easy=d;notify('Modo dia difícil','Hoje basta 1 missão para manter a sequência. Cuida de ti.','');after()});
   else if('pen' in ds){S.pen.done=true;notify('Castigo cumprido','O Sistema reconhece o teu esforço.','');save();render()}
   else if('bal' in ds){if(S.bal&&!S.bal.done){S.bal.done=true;gain('bal','bal',S.bal.n,S.bal.c,S.bal.r,1.5,'Missão de equilíbrio');after()}}
   else if(ds.ev){const ev=curEvent();if(ev){const i=+ds.ev;S.ev[ev.key]=S.ev[ev.key]||[];if(!S.ev[ev.key].includes(i)){S.ev[ev.key].push(i);gain('ev',`ev:${ev.key}:${i}`,ev.m[i],null,2,1.5,ev.n);after()}}}
@@ -1328,7 +1546,7 @@ document.addEventListener('click',e=>{
   else if(ds.relapse)arm(b,'rl'+ds.relapse,'Confirmar?',()=>{const h=S.habits.find(x=>x.id===ds.relapse);if(!h)return;h.best=Math.max(h.best||0,diffD(h.start,d));h.start=d;h.ms=[];notify('Recomeçar faz parte',`${h.n}: contador reiniciado. O teu recorde é ${h.best} dias.`,'');save();render()});
   else if(ds.dstart){if(!S.dun)openDunStart(ds.dstart)}
   else if(ds.dpick!==undefined){openDunStart.set(ds.dpick)}
-  else if(ds.dgo){const it=openDunStart.get();closeSheet();startDun(ds.dgo,it)}
+  else if(ds.dgo){const it=openDunStart.get(),ch=openDunStart.ch;closeSheet();startDun(ds.dgo,it,ch)}
   else if('dcancel' in ds)arm(b,'dc','Tens a certeza?',()=>cancelDun());
   else if('exam' in ds){S.exam={k:S.rankTier+1,start:d};const R=examReq(S.exam.k);notify('Exame iniciado',`Conclui ${R.n} missões de dificuldade ${RK[R.r]} ou mais nos próximos 7 dias.`,'Boa sorte','gold');save();render()}
   else if(ds.skill){const s=SKILLS.find(x=>x[0]===ds.skill);if(s&&S.pts>=s[3]){S.pts-=s[3];S.skills[s[0]]=true;notify('Habilidade desbloqueada',s[1]+'\n'+s[2],'','gold');save();render()}}
@@ -1361,7 +1579,7 @@ document.addEventListener('click',e=>{
   else if('suggest' in ds){const n=applyPlan(genPlan(S.profile),false);notify('Sugestões aplicadas',n?`Acrescentei ${n} missões ao teu perfil.`:'Já tens todas as missões sugeridas.','');save();render()}
   else if('requiz' in ds)startQuiz();
   else if(ds.rmzone){S.clocks=S.clocks.filter(z=>z!==ds.rmzone);save();renderZones()}
-  else if('sleep' in ds){S.sleep.cur=ldt(new Date());notify(`Boa noite, ${pname()}`,`Registo de sono iniciado às ${hm(S.sleep.cur)}.\nCarrega em «Acordei» quando acordares.`,'');save();render()}
+  else if('sleep' in ds)startSleep();
   else if('wake' in ds)openWake();
   else if(ds.wq){wakeQ=+ds.wq;redraw?.()}
   else if('wsave' in ds){const a=$('w-start').value,z=$('w-end').value;if(a&&z&&saveSleep(a.slice(0,16),z.slice(0,16),wakeQ)){S.sleep.cur=null;closeSheet();save();render()}}
@@ -1376,6 +1594,27 @@ document.addEventListener('click',e=>{
   else if('dlexp' in ds){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('expTxt').value],{type:'application/json'}));a.download='sistema-autocuidado-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();b.textContent='Descarregado'}catch{b.textContent='Usa Copiar'}}
   else if('doimp' in ds)arm(b,'imp','Substituir tudo?',()=>{let x;try{x=JSON.parse($('impTxt').value)}catch{notify('Ficheiro inválido','Não consegui ler a cópia.','','bad');return}if(!x||!Array.isArray(x.tasks)){notify('Ficheiro inválido','Isto não parece uma cópia desta app.','','bad');return}S=migrate(x);S.upd=Date.now();closeSheet();save();route();notify('Progresso importado',`Nível ${S.lvl} · ${S.gold} ouro · ${S.tasks.length} missões`,'','gold')});
   else if('reset' in ds)arm(b,'reset','Tens a certeza?',()=>{const keep={cats:S.cats,tasks:S.tasks.map(t=>({...t,done:false})),shop:S.shop,chains:S.chains,goal:S.goal,penalty:S.penalty,sound:S.sound,profile:S.profile,onboarded:true,ui:S.ui,clocks:S.clocks,habits:S.habits.map(h=>({...h,start:today(),ms:[]}))};S={...baseState(),...keep,seen:today(),wsum:weekKey(),repMonth:today().slice(0,7)};save();render();notify('Progresso reiniciado','Missões, categorias, cadeias e perfil foram mantidos.','','bad')});
+  else if('easysheet' in ds)openEasy();
+  else if(ds.hard)arm(b,'hard'+ds.hard,'Toca outra vez para confirmar',()=>{const n=+ds.hard;S.hard={f:d,t:addD(d,n-1)};S.hardM=d.slice(0,7);closeSheet();notify('Época difícil ativa',`Até ${fmtD(S.hard.t)} basta 1 missão por dia para manter a sequência. Cuida de ti.`,'');after()});
+  else if('breath' in ds)openBreath();
+  else if('card' in ds){closeRetro();openCard()}
+  else if('sharecard' in ds){const c=openCard.canvas;if(c)c.toBlob(bl=>{const f=new File([bl],'cartao-sistema.png',{type:'image/png'});if(navigator.canShare?.({files:[f]}))navigator.share({files:[f],title:'Sistema de Autocuidado'}).catch(()=>{});else b.textContent='Carrega na imagem para guardar'})}
+  else if('dlcard' in ds){const c=openCard.canvas;if(c)c.toBlob(bl=>dl('cartao-sistema.png',bl))}
+  else if('duel' in ds)openCode('O teu código de duelo','Envia este código a um amigo. Ele cola-o em Perfil → Amigos → Colar código. Pede-lhe o dele também. Envia um novo código quando quiseres atualizar.',duelCode());
+  else if('openpaste' in ds)openPaste();
+  else if('paste' in ds)handlePaste($('codeIn').value);
+  else if('sharetxt' in ds)navigator.share?.({text:$('expTxt').value}).catch(()=>{});
+  else if(ds.delduel)arm(b,'dd'+ds.delduel,'?',()=>{delete S.duel[ds.delduel];save();render()});
+  else if(ds.dchal){const D=dunDef(ds.dchal);openCode('Desafiar um amigo',`Envia este código. O teu amigo cola-o em Masmorras → «Tenho um código de amigo» e entra na ${D.n}. No fim, comparem os resultados.`,enc({k:'dc',n:pname(),id:D.id,d}))}
+  else if(ds.dres){const h=S.dunHist[+ds.dres];if(h)openCode('Partilhar resultado','Envia ao teu amigo para compararem.',enc({k:'dr',n:pname(),id:h.id,dn:h.n,res:h.res,done:h.done??0,days:h.days??1,d:h.d}))}
+  else if(ds.chap)openChap(+ds.chap);
+  else if(ds.forge)arm(b,'fg'+ds.forge,'Confirmar?',()=>forge(+ds.forge));
+  else if('prestige' in ds)arm(b,'pr','Tens a certeza?',()=>{S.prestige=(S.prestige||0)+1;S.lvl=1;S.xp=0;S.rankTier=0;S.exam=null;if(!S.owned.includes('prestigio'))S.owned.push('prestigio');S.frame='prestigio';notify('Prestígio alcançado',`Recomeças do nível 1 com +${S.prestige*5}% de XP para sempre.\nNova moldura desbloqueada.`,`PRESTÍGIO ${S.prestige}`,'lvl');after()});
+  else if(ds.caf){const[n,mg]=ds.caf.split(':'),k=today();(S.caf[k]=S.caf[k]||[]).push({n,mg:+mg,t:Date.now()});save();render()}
+  else if(ds.cafdel){const a=S.caf[today()]||[];a.splice(+ds.cafdel,1);save();render()}
+  else if(ds.ics){const m=ds.ics==='m',t=m?S.remind.m:(S.remind.s||S.profile.bed||'23:30');dl(m?'lembrete-missoes.ics':'lembrete-dormir.ics',new Blob([icsFile(m?'Missões do Sistema':'Hora de dormir',m?'Abre a app e cumpre as missões de hoje.':'Carrega em Vou dormir na app do Sistema.',t)],{type:'text/calendar'}));b.textContent='Abre o ficheiro descarregado'}
+  else if('retro' in ds)openRetro();
+  else if('rclose' in ds)closeRetro();
   else if(ds.qc!==undefined){qa[QZ[qi].k]=ds.qc;quizRead();qi++;quizStep()}
   else if(ds.qm!==undefined){const k=QZ[qi].k,a=qa[k]=qa[k]||[],i=a.indexOf(ds.qm);if(i>=0)a.splice(i,1);else a.push(ds.qm);b.setAttribute('aria-pressed',i<0)}
   else if('qnext' in ds){quizRead();qi++;quizStep()}
@@ -1421,6 +1660,7 @@ document.addEventListener('change',e=>{
   else if(id==='penOn'){S.penalty=e.target.checked;save()}
   else if(id==='sndOn'){S.sound=e.target.checked;save();if(S.sound)beep('')}
   else if(id==='titleSel'){S.title=e.target.value;save();renderHead()}
+  else if(id==='rem-m'||id==='rem-s'){S.remind[id==='rem-m'?'m':'s']=e.target.value;save();render()}
   else if(id==='addZone'&&e.target.value){S.clocks.push(e.target.value);save();renderZones()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeSheet()});
@@ -1449,7 +1689,7 @@ function dailyCheck(){
   if(S.dun){
     const D=dunDef(S.dun.id);
     for(let x=S.dun.start;x<d;x=addD(x,1))if(!S.dun.done.includes(x)){
-      S.dunHist.unshift({n:D?.n||'Masmorra',r:D?.r||0,res:'Falhada',xp:0,g:0,d:x});S.dunHist=S.dunHist.slice(0,15);
+      S.dunHist.unshift({id:S.dun.id,n:D?.n||'Masmorra',r:D?.r||0,res:'Falhada',xp:0,g:0,d:x,done:S.dun.done.length,days:S.dun.days});S.dunHist=S.dunHist.slice(0,15);
       if(S.dun.item==='dsafe'&&S.dun.done.length&&D){const f=S.dun.done.length/S.dun.days,R=dunReward(D),b={xp:Math.round(R.xp*f),g:Math.round(R.g*f)};award(b);notify('Masmorra falhada',`${D.n}: não cumpriste os requisitos a ${fmtD(x)}.\nO Amuleto salvou parte das recompensas.`,`+${b.xp} XP   +${b.g} ouro`,'bad')}
       else notify('Masmorra falhada',`${D?.n||''}: não cumpriste os requisitos a ${fmtD(x)}.`,'Sem recompensas','bad');
       S.dun=null;break;
@@ -1474,6 +1714,8 @@ function dailyCheck(){
   const ym=d.slice(0,7);
   if(S.repMonth!==ym){if(old&&S.repMonth){const s=monthStats(S.repMonth);notify(`Relatório de ${MES[+S.repMonth.slice(5)-1]}`,`${s.n} missões em ${s.active} dias ativos\nMelhor categoria: ${s.best}\nSono médio: ${s.sleep} · humor médio: ${s.mood}`,`+${s.xp} XP no mês`,'gold')}S.repMonth=ym}
   checkHabits();
+  if(dunToday().includes('portal')&&!S.dun)notify('Um Portal Vermelho abriu-se','Só dura hoje. Recompensas ×2,5 e um item épico ou melhor. Vê em Masmorras.','','bad');
+  if(S.hard&&S.hard.t<d)S.hard=null;
   const ev=curEvent();
   const n=S.tasks.filter(showsToday).length,pins=S.tasks.filter(t=>t.pin&&showsToday(t)).map(t=>t.name),sp=S.surp?task(S.surp.id):null;
   const soon=S.tasks.filter(t=>t.freq==='date'&&!t.done&&t.date>d&&diffD(d,t.date)<=3).map(t=>`${t.name} (${fmtD(t.date)})`);
@@ -1490,7 +1732,7 @@ let ref=null,saving=false,pend=false,timer=null,syncTxt='a carregar…';
 const setSync=t=>{syncTxt=t;const el=$('sync');if(el)el.textContent=t};
 function prune(){
   const cut=dayOff(-95);
-  for(const o of [S.log,S.bon,S.pc,S.sd])for(const k in o)if(k<cut)delete o[k];
+  for(const o of [S.log,S.bon,S.pc,S.sd,S.caf])for(const k in o)if(k<cut)delete o[k];
   for(const k in S.mood)if(k<dayOff(-365))delete S.mood[k];
   for(const k in S.qa)if(k<dayOff(-180))delete S.qa[k];
 }
@@ -1529,6 +1771,13 @@ route();
 dailyCheck();
 tickClock();
 if(!S.onboarded)startQuiz();
+else{
+  let act='';try{act=new URLSearchParams(location.search).get('a')||'';if(act)history.replaceState(null,'',location.pathname+location.hash)}catch{}
+  if(act==='sleep'){location.hash='#diario';startSleep()}
+  else if(act==='water'){const w=waterTask();if(w)addProg(w.id,1);else notify('Sem missão de água','Cria uma missão com contador de copos, por exemplo «Beber água».','','bad')}
+  else if(act==='focus')openFocus();
+  else if(act==='breath')openBreath();
+}
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
 }
 </script>
